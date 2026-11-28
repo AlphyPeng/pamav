@@ -4,11 +4,12 @@ namespace App\Services\Admin;
 
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class UserService
 {
@@ -25,7 +26,9 @@ class UserService
                 'last_name',
                 'email',
                 'status',
-                'avatar'
+                'avatar',
+                'created_at',
+                'updated_at'
             ])
             // SEARCH
             ->when($search, function ($query) use ($search) {
@@ -50,11 +53,11 @@ class UserService
         return DB::transaction(function () use ($data) {
             $avatarPath = null;
 
-            if (isset($data['avatar']) && $data['avatar'] instanceof \Illuminate\Http\UploadedFile) {
+            if (isset($data['avatar']) && $data['avatar'] instanceof UploadedFile) {
                 $avatarPath = Storage::disk('public')->putFile('avatars', $data['avatar']);
             }
 
-            return User::create([
+            $user = User::create([
                 'employee_id'    => $data['employee_id'],
                 'first_name'     => $data['first_name'],
                 'middle_name'    => $data['middle_name'],
@@ -69,59 +72,100 @@ class UserService
                 'password'       => Hash::make($data['password']),
                 'avatar'         => $avatarPath ?? null
             ]);
+
+            // Assigning of Role
+            if (!empty($data['role_id'])) {
+                $role = Role::where('id', $data['role_id'])
+                    ->where('guard_name', 'web')
+                    ->firstOrFail();
+
+                $user->assignRole($role);
+            }
+
+            return $user->load('roles');
         });
     }
 
     public function updateUser(User $user, array $data): User
     {
-        return DB::transaction(function () use ($user, $data) {
-            $avatarPath = $user->avatar;
+        $oldAvatar = $user->avatar;
+        $newAvatarPath = null;
 
-            if (isset($data['avatar']) && $data['avatar'] instanceof \Illuminate\Http\UploadedFile) {
-                $validator = Validator::make(
-                    ['avatar' => $data['avatar']],
-                    ['avatar' => 'image|mimes:jpeg,jpg,png|max:2048']
-                );
+        if (isset($data['avatar']) && $data['avatar'] instanceof UploadedFile) {
+            $newAvatarPath = Storage::disk('public')->putFile('avatars', $data['avatar']);
+        }
 
-                if ($validator->fails()) {
-                    throw new ValidationException($validator);
+        try {
+            $updatedUser = DB::transaction(function () use ($user, $data, $newAvatarPath) {
+                $updateData = $this->prepareUserData($data, $newAvatarPath);
+                $user->update($updateData);
+
+                if (array_key_exists('role_id', $data)) {
+                    $this->syncUserRole($user, $data['role_id']);
                 }
 
-                // Delete existing avatar
-                if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                    Storage::disk('public')->delete($user->avatar);
-                }
+                return $user->fresh('roles');
+            });
 
-                // Store new avatar
-                $avatarPath = Storage::disk('public')->putFile('avatars', $data['avatar']);
+            if ($newAvatarPath && $oldAvatar) {
+                Storage::disk('public')->delete($oldAvatar);
             }
 
-            $updateData = [
-                'employee_id' => $data['employee_id'] ?? $user->employee_id,
-                'first_name'  => $data['first_name'] ?? $user->first_name,
-                'middle_name' => $data['middle_name'] ?? $user->middle_name,
-                'last_name'   => $data['last_name'] ?? $user->last_name,
-                'email'       => $data['email'] ?? $user->email,
-                'street'      => $data['street'] ?? $user->street,
-                'barangay'    => $data['barangay'] ?? $user->barangay,
-                'city'        => $data['city'] ?? $user->city,
-                'province'    => $data['province'] ?? $user->province,
-                'zip'         => $data['zip'] ?? $user->zip,
-                'avatar'      => $avatarPath,
-            ];
-
-            if (isset($data['contact_number'])) {
-                $updateData['contact_number'] = '+63' . $data['contact_number'];
+            return $updatedUser;
+        } catch (\Throwable $e) {
+            if ($newAvatarPath) {
+                Storage::disk('public')->delete($newAvatarPath);
             }
 
-            if (!empty($data['password'])) {
-                $updateData['password'] = Hash::make($data['password']);
-            }
+            throw $e;
+        }
+    }
 
-            $user->update($updateData);
+    private function prepareUserData(array $data, ?string $newAvatarPath): array
+    {
+        $fields = [
+            'employee_id',
+            'first_name',
+            'middle_name',
+            'last_name',
+            'email',
+            'street',
+            'barangay',
+            'city',
+            'province',
+            'zip',
+        ];
 
-            return $user->fresh();
-        });
+        $updateData = Arr::only($data, $fields);
+
+        if ($newAvatarPath) {
+            $updateData['avatar'] = $newAvatarPath;
+        }
+
+        if (!empty($data['contact_number'])) {
+            $cleanNumber = preg_replace('/^(\+63|0)/', '', $data['contact_number']);
+            $updateData['contact_number'] = '+63' . $cleanNumber;
+        }
+
+        if (!empty($data['password'])) {
+            $updateData['password'] = Hash::make($data['password']);
+        }
+
+        return $updateData;
+    }
+
+    private function syncUserRole(User $user, mixed $roleId): void
+    {
+        if (empty($roleId)) {
+            $user->syncRoles([]);
+            return;
+        }
+
+        $role = Role::where('id', $roleId)
+            ->where('guard_name', 'web')
+            ->firstOrFail();
+
+        $user->syncRoles([$role->name]);
     }
 
     public function deleteUser(User $user): bool

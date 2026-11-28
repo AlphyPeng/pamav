@@ -14,20 +14,22 @@
 
             <v-divider class="my-4" />
 
-            <UserForm ref="userFormRef" mode="create" :loading="loading" :errors="errors" @submit="handleCreate"
-                @cancel="goBack" />
+            <UserForm ref="userFormRef" mode="create" :roles="roles" :loading="loading" :errors="errors"
+                @submit="handleCreate" @cancel="goBack" />
         </v-card>
     </v-container>
 </template>
 
 <script setup>
 import { useSnackbarStore } from '@/stores/snackbar';
+import { ref } from 'vue';
 import { useRouter } from "vue-router";
 import UserForm from "./components/UserForm.vue";
 
 const router = useRouter();
 const loading = ref(false);
 const errors = ref({});
+const roles = ref([]);
 
 const goBack = () => {
     router.push({ name: "users.index" });
@@ -36,6 +38,26 @@ const goBack = () => {
 const snackbar = useSnackbarStore();
 
 const userFormRef = ref(null);
+
+const fetchRoles = async () => {
+    try {
+        const response = await axios.get('/api/admin/users/roles')
+        roles.value = response.data;
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+
+        const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+        snackbar.triggerSnackbar(errorMessage, 'error');
+
+    } finally {
+        loading.value = false
+    }
+};
+
+onMounted(() => {
+    fetchRoles();
+});
 
 const handleCreate = async (formData) => {
     loading.value = true;

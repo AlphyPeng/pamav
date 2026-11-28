@@ -14,7 +14,8 @@
 
             <v-divider class="my-4" />
 
-            <UserForm mode="edit" :loading="loading" :initial-data="user" @submit="handleUpdate" @cancel="goBack" />
+            <UserForm mode="edit" :roles="roles" :loading="loading" :initial-data="user" @submit="handleUpdate"
+                @cancel="goBack" />
         </v-card>
     </v-container>
 </template>
@@ -33,6 +34,7 @@ const userId = route.params.id;
 const user = ref({});
 const loading = ref(false);
 const errors = ref({});
+const roles = ref([]);
 
 const goBack = () => {
     router.push({ name: "users.index" });
@@ -54,8 +56,25 @@ const fetchUser = async () => {
     }
 };
 
+const fetchRoles = async () => {
+    try {
+        const response = await axios.get('/api/admin/users/roles')
+        roles.value = response.data;
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+
+        const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+        snackbar.triggerSnackbar(errorMessage, 'error');
+
+    } finally {
+        loading.value = false
+    }
+};
+
 onMounted(() => {
     fetchUser();
+    fetchRoles();
 });
 
 const handleUpdate = async (formData) => {

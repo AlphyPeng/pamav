@@ -37,7 +37,8 @@ class UpdateUserRequest extends FormRequest
             'province'       => ['nullable', 'string', 'max:100'],
             'zip'            => ['nullable', 'string', 'max:10'],
             'password'       => ['nullable', 'string', 'min:8'],
-            'avatar'         => ['nullable']
+            'avatar'         => ['nullable'],
+            'role_id'        => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')]
         ];
     }
 }

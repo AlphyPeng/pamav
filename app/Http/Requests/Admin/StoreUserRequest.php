@@ -34,7 +34,8 @@ class StoreUserRequest extends FormRequest
             'province'       => ['nullable', 'string', 'max:100'],
             'zip'            => ['nullable', 'string', 'max:10'],
             'password'       => ['required', 'string', 'min:8'],
-            'avatar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048']
+            'avatar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'role_id'        => ['required', 'integer', 'exists:roles,id']
         ];
     }
 }

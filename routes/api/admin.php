@@ -12,6 +12,7 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/users', [UserController::class, 'index']);
+    Route::get('/users/roles', [UserController::class, 'roles']);
     Route::get('/users/{user}', [UserController::class, 'show']);
     Route::post('/users', [UserController::class, 'store']);
     Route::patch('/users/{user}', [UserController::class, 'update']);

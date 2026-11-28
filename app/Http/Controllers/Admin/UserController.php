@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Services\Admin\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Spatie\Permission\Models\Role;
 use Exception;
 
 class UserController extends Controller
@@ -26,7 +27,7 @@ class UserController extends Controller
         return response()->json($users);
     }
 
-    public function store(StoreUserRequest $request)
+    public function store(StoreUserRequest $request): JsonResponse
     {
         try {
             $this->userService->createUser($request->validated());
@@ -43,15 +44,26 @@ class UserController extends Controller
         }
     }
 
-    public function show(User $user)
+    public function show(User $user): JsonResponse
     {
+        $user->load('roles:id,name');
+
         return response()->json([
             'success' => true,
             'data'    => $user
         ]);
     }
 
-    public function update(UpdateUserRequest $request, User $user)
+    public function roles(): JsonResponse
+    {
+        return response()->json(
+            Role::select('id', 'name')
+                ->orderBy('name')
+                ->get()
+        );
+    }
+
+    public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
         try {
             $this->userService->updateUser($user, $request->validated());
@@ -68,7 +80,7 @@ class UserController extends Controller
         }
     }
 
-    public function destroy(User $user)
+    public function destroy(User $user): JsonResponse
     {
         try {
             $this->userService->deleteUser($user);

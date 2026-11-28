@@ -68,11 +68,12 @@
                 </v-text-field>
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field>
+                <v-autocomplete v-model="form.role_id" :items="props.roles" item-title="name" item-value="id"
+                    :readonly="mode === 'view'" :error-messages="errors.role_id">
                     <template #label>
                         Role <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
-                </v-text-field>
+                </v-autocomplete>
             </v-col>
         </v-row>
 
@@ -144,6 +145,10 @@ const props = defineProps({
         type: String,
         default: 'create'
     },
+    roles: {
+        type: Array,
+        default: () => [],
+    },
     loading: {
         type: Boolean,
         default: false
@@ -165,7 +170,7 @@ const form = ref({
     last_name: '',
     employee_id: '',
     password: '',
-    role: '',
+    role_id: '',
     email: '',
     contact_number: '',
     street: '',
@@ -177,7 +182,10 @@ const form = ref({
 
 watch(() => props.initialData, (newVal) => {
     if (newVal) {
-        form.value = { ...newVal };
+        form.value = {
+            ...newVal,
+            role_id: newVal.roles?.[0]?.id != null ? Number(newVal.roles[0].id) : null
+        };
 
         // Remove +63 in contact
         if (form.value.contact_number) {

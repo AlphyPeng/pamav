@@ -25,6 +25,7 @@ class RoleService
 
             $permissions = Permission::whereIn('id', $data['permissions'])
                 ->where('guard_name', $guardName)
+                ->orderBy('name', 'asc')
                 ->get();
 
             $role->syncPermissions($permissions);
