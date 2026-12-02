@@ -46,6 +46,8 @@ export const routes = [
               import("@/pages/admin/roles-permissions/index.vue"),
             meta: { requiresAuth: true },
           },
+
+          // Roles
           {
             path: "roles-permissions/roles/create",
             name: "roles.create",
@@ -54,10 +56,24 @@ export const routes = [
             meta: { requiresAuth: true },
           },
           {
+            path: "roles-permissions/roles/:id",
+            name: "roles.show",
+            component: () => import("@/pages/admin/roles-permissions/show.vue"),
+            meta: { requiresAuth: true },
+          },
+
+          // Permissions
+          {
             path: "roles-permissions/permissions/create",
             name: "permissions.create",
             component: () =>
               import("@/pages/admin/roles-permissions/create.vue"),
+            meta: { requiresAuth: true },
+          },
+          {
+            path: "roles-permissions/permissions/:id",
+            name: "permissions.show",
+            component: () => import("@/pages/admin/roles-permissions/show.vue"),
             meta: { requiresAuth: true },
           },
         ],

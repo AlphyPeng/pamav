@@ -25,7 +25,7 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn icon="bx-show" size="small" variant="text" color="info" />
+                    <v-btn icon="bx-show" size="small" variant="text" color="info" @click="viewPermission(item)" />
 
                     <!-- EDIT -->
                     <v-btn icon="bx-edit" size="small" variant="text" color="primary" />
@@ -58,6 +58,9 @@
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
 import dayjs from 'dayjs';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const props = defineProps({
     permissions: {
@@ -134,6 +137,23 @@ const clearSearch = () => {
     search.value = '';
     page.value = 1;
 };
+
+/*
+|--------------------------------------------------------------------------
+| Actions
+|--------------------------------------------------------------------------
+*/
+
+const viewPermission = (permission) => {
+    router.push({
+        name: 'permissions.show',
+        query: {
+            tab: 'permissions',
+            id: permission.id,
+        },
+    });
+};
+
 
 // Delete Confirmation
 const openDeleteDialog = (permission) => {

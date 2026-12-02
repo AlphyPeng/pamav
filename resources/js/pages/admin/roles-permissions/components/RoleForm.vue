@@ -35,6 +35,10 @@ import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
 import { defineEmits, reactive } from 'vue';
 
 const props = defineProps({
+    initialData: {
+        type: Object,
+        default: () => ({})
+    },
     permissions: {
         type: Array,
         default: () => [],
@@ -71,6 +75,17 @@ const resetForm = () => {
     form.name = '';
     form.permissions = [];
 };
+
+watch(
+    () => props.initialData,
+    (newVal) => {
+        if (newVal) {
+            form.name = newVal.name ?? ''
+            form.permissions = newVal.permissions ?? []
+        }
+    },
+    { immediate: true }
+)
 
 defineExpose({ resetForm });
 

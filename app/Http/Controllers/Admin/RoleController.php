@@ -49,6 +49,16 @@ class RoleController extends Controller
         }
     }
 
+    public function show(Role $role): JsonResponse
+    {
+        $role->load('permissions');
+
+        return response()->json([
+            'success' => true,
+            'data'    => $role
+        ]);
+    }
+
     public function destroy(Role $role)
     {
         try {

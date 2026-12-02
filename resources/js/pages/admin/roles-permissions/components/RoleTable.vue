@@ -58,6 +58,9 @@
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
 import dayjs from 'dayjs';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const props = defineProps({
     roles: {
@@ -129,10 +132,26 @@ watch(search, () => {
     page.value = 1;
 });
 
+
 // Clear Search Field
 const clearSearch = () => {
     search.value = '';
     page.value = 1;
+};
+
+/*
+|--------------------------------------------------------------------------
+| Actions
+|--------------------------------------------------------------------------
+*/
+
+const viewRole = (role) => {
+    router.push({
+        name: 'roles.show',
+        params: {
+            id: role.id
+        },
+    });
 };
 
 // Delete Confirmation
@@ -145,5 +164,7 @@ const handleConfirmDelete = () => {
     emit('delete-role', selectedRole.value);
     isDeleteDialogOpen.value = false;
 };
+
+
 </script>
 <style></style>

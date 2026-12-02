@@ -12,8 +12,6 @@ export const useAuthStore = defineStore("auth", () => {
       const { data } = await axios.get("/api/profile");
 
       user.value = data.user;
-
-      console.log(user.value);
     } catch (e) {
       console.log(e);
       user.value = null;
