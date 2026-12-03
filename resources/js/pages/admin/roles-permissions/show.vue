@@ -15,8 +15,8 @@
             <v-divider class="my-4" />
 
             <!-- FORM -->
-            <RoleForm v-if="currentTab === 'roles'" :initial-data="role" :permissions="permissions" :loading="loading"
-                @cancel="goBack" />
+            <RoleForm v-if="currentTab === 'roles'" mode="view" :initial-data="role" :permissions="permissions"
+                :loading="loading" @cancel="goBack" />
             <PermissionForm v-else />
         </v-card>
     </v-container>
@@ -62,7 +62,7 @@ const fetchRolePermission = async () => {
         }
 
     } catch (error) {
-        console.error("Failed to load users:", error);
+        console.error("Failed to load roles:", error);
 
         const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
         snackbar.triggerSnackbar(errorMessage, 'error');
@@ -100,7 +100,6 @@ onMounted(() => {
     fetchRolePermission();
     fetchPermissions();
 });
-
-
 </script>
+
 <style></style>

@@ -61,6 +61,12 @@ export const routes = [
             component: () => import("@/pages/admin/roles-permissions/show.vue"),
             meta: { requiresAuth: true },
           },
+          {
+            path: "roles-permissions/roles/:id/edit",
+            name: "roles.edit",
+            component: () => import("@/pages/admin/roles-permissions/edit.vue"),
+            meta: { requiresAuth: true },
+          },
 
           // Permissions
           {
@@ -74,6 +80,12 @@ export const routes = [
             path: "roles-permissions/permissions/:id",
             name: "permissions.show",
             component: () => import("@/pages/admin/roles-permissions/show.vue"),
+            meta: { requiresAuth: true },
+          },
+          {
+            path: "roles-permissions/permissions/:id/edit",
+            name: "permissions.edit",
+            component: () => import("@/pages/admin/roles-permissions/edit.vue"),
             meta: { requiresAuth: true },
           },
         ],

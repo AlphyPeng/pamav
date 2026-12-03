@@ -34,6 +34,11 @@ class RoleService
         });
     }
 
+    public function updateRole(Role $role, array $data)
+    {
+        dd($role);
+    }
+
     public function deleteRole(Role $role): bool
     {
         return DB::transaction(function () use ($role) {

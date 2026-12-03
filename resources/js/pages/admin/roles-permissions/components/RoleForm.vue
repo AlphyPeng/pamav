@@ -5,23 +5,23 @@
             <v-col cols="12">
                 <v-text-field v-model="form.name"
                     @update:model-value="(val) => (form.name = (val).toLowerCase().replace(' ', '-'))" label="Name"
-                    :error-messages="errors.name" />
+                    :error-messages="errors.name" :readonly="mode === 'view'" />
             </v-col>
 
             <v-col cols="12">
                 <v-autocomplete v-model="form.permissions" :items="props.permissions" item-title="name" item-value="id"
-                    label="Select Permission/s" chips closable-chips multiple clearable
-                    :error-messages="errors.permissions" />
+                    label="Select Permission/s" chips :closable-chips="mode !== 'view'" multiple
+                    :clearable="mode !== 'view'" :error-messages="errors.permissions" :readonly="mode === 'view'" />
             </v-col>
         </v-row>
 
         <div class="d-flex justify-end ga-3 mt-4">
             <v-btn variant="tonal" color="grey" @click="$emit('cancel')">
-                Cancel
+                {{ mode === 'view' ? 'Back' : 'Cancel' }}
             </v-btn>
 
-            <v-btn type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
-                Submit Role
+            <v-btn v-if="mode !== 'view'" type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
+                {{ mode === 'edit' ? 'Update Role' : 'Create Role' }}
             </v-btn>
         </div>
     </v-form>
@@ -38,6 +38,10 @@ const props = defineProps({
     initialData: {
         type: Object,
         default: () => ({})
+    },
+    mode: {
+        type: String,
+        default: 'create'
     },
     permissions: {
         type: Array,

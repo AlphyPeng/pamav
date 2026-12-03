@@ -154,6 +154,15 @@ const viewRole = (role) => {
     });
 };
 
+const editRole = (role) => {
+    router.push({
+        name: 'roles.edit',
+        params: {
+            id: role.id
+        },
+    });
+};
+
 // Delete Confirmation
 const openDeleteDialog = (role) => {
     selectedRole.value = role;

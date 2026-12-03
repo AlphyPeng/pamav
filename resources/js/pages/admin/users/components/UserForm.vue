@@ -37,31 +37,34 @@
             </v-col>
 
             <v-col md="4" cols="12">
-                <v-text-field v-model="form.first_name" :error-messages="errors.first_name">
+                <v-text-field v-model="form.first_name" :error-messages="errors.first_name" :readonly="mode === 'view'">
                     <template #label>
                         First Name <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
                 </v-text-field>
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="Middle Name" v-model="form.middle_name" :error-messages="errors.middle_name" />
+                <v-text-field label="Middle Name" v-model="form.middle_name" :error-messages="errors.middle_name"
+                    :readonly="mode === 'view'" />
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field v-model="form.last_name" :error-messages="errors.last_name">
+                <v-text-field v-model="form.last_name" :error-messages="errors.last_name" :readonly="mode === 'view'">
                     <template #label>
                         Last Name <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
                 </v-text-field>
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field v-model="form.employee_id" :error-messages="errors.employee_id">
+                <v-text-field v-model="form.employee_id" :error-messages="errors.employee_id"
+                    :readonly="mode === 'view'">
                     <template #label>
                         Employee ID <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
                 </v-text-field>
             </v-col>
             <v-col v-if="mode !== 'view'" md="4" cols="12">
-                <v-text-field type="password" v-model="form.password" :error-messages="errors.password">
+                <v-text-field type="password" v-model="form.password" :error-messages="errors.password"
+                    :readonly="mode === 'view'">
                     <template #label>
                         Password <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
@@ -69,7 +72,7 @@
             </v-col>
             <v-col md="4" cols="12">
                 <v-autocomplete v-model="form.role_id" :items="props.roles" item-title="name" item-value="id"
-                    :readonly="mode === 'view'" :error-messages="errors.role_id">
+                    :error-messages="errors.role_id" :readonly="mode === 'view'">
                     <template #label>
                         Role <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
@@ -85,7 +88,7 @@
             </v-col>
 
             <v-col md="6" cols="12">
-                <v-text-field v-model="form.email" :error-messages="errors.email">
+                <v-text-field v-model="form.email" :error-messages="errors.email" :readonly="mode === 'view'">
                     <template #label>
                         Email Address <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
@@ -93,26 +96,26 @@
             </v-col>
             <v-col md="6" cols="12">
                 <v-text-field v-model="form.contact_number" prefix="+63" maxlength="10"
-                    :error-messages="errors.contact_number">
+                    :error-messages="errors.contact_number" :readonly="mode === 'view'">
                     <template #label>
                         Contact Number <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
                 </v-text-field>
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="Street / House No." v-model="form.street" />
+                <v-text-field label="Street / House No." v-model="form.street" :readonly="mode === 'view'" />
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="Barangay" v-model="form.barangay" />
+                <v-text-field label="Barangay" v-model="form.barangay" :readonly="mode === 'view'" />
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="City / Municipality" v-model="form.city" />
+                <v-text-field label="City / Municipality" v-model="form.city" :readonly="mode === 'view'" />
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="Province" v-model="form.province" />
+                <v-text-field label="Province" v-model="form.province" :readonly="mode === 'view'" />
             </v-col>
             <v-col md="4" cols="12">
-                <v-text-field label="ZIP Code" v-model="form.zip" />
+                <v-text-field label="ZIP Code" v-model="form.zip" :readonly="mode === 'view'" />
             </v-col>
         </v-row>
 

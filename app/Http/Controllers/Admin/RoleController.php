@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRoleRequest;
+use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Services\Admin\RoleService;
 use Illuminate\Http\JsonResponse;
 use Spatie\Permission\Models\Role;
@@ -33,7 +34,7 @@ class RoleController extends Controller
     public function store(StoreRoleRequest $request)
     {
         try {
-            $role = $this->roleService->createRole($request->validated());
+            $role = $this->roleService->updateRole($request->validated());
 
             return response()->json([
                 'status'  => 'success',
@@ -57,6 +58,23 @@ class RoleController extends Controller
             'success' => true,
             'data'    => $role
         ]);
+    }
+
+    public function update(UpdateRoleRequest $request, Role $role): JsonResponse
+    {
+        try {
+            $this->roleService->updateRole($role, $request->validated());
+
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Role updated successfully.'
+            ], 200);
+        } catch (Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Failed to update role: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function destroy(Role $role)
