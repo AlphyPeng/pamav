@@ -29,9 +29,9 @@ class StorePermissionRequest extends FormRequest
                 'max:255',
                 Rule::unique('permissions', 'name')->where(function ($query) {
                     return $query->where('guard_name', $this->input('guard_name', 'web'));
-                }),
-                'guard_name' => ['nullable', 'string', 'in:web,api'],
-            ]
+                })
+            ],
+            'guard_name' => ['nullable', 'string', 'in:web,api']
         ];
     }
 }

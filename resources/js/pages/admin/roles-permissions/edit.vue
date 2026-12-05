@@ -16,7 +16,7 @@
 
             <!-- FORM -->
             <RoleForm v-if="currentTab === 'roles'" mode="edit" :initial-data="role" :permissions="permissions"
-                :loading="loading" @cancel="goBack" />
+                :loading="loading" @submit="handleUpdate" :errors="errors" @cancel="goBack" />
             <PermissionForm v-else />
         </v-card>
     </v-container>
@@ -32,6 +32,7 @@ const route = useRoute();
 const router = useRouter();
 
 const loading = ref(false);
+const errors = ref({});
 const currentTab = computed(() => (route.name === 'roles.edit' ? 'roles' : 'permissions'));
 const itemId = route.params.id;
 
@@ -102,13 +103,13 @@ onMounted(() => {
 });
 
 const handleUpdate = async (formData) => {
+    // console.log("aw");
     loading.value = true;
     errors.value = {};
 
     try {
         if (currentTab.value === 'roles') {
-            const response = await axios.patch(`/api/admin/roles/${itemId}`)
-            role.value = response.data.data;
+            const response = await axios.patch(`/api/admin/roles/${itemId}`, formData)
         } else {
             console.log("permisi");
         }

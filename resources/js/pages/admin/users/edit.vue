@@ -15,7 +15,7 @@
             <v-divider class="my-4" />
 
             <UserForm mode="edit" :roles="roles" :loading="loading" :initial-data="user" @submit="handleUpdate"
-                @cancel="goBack" />
+                :errors="errors" @cancel="goBack" />
         </v-card>
     </v-container>
 </template>

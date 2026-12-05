@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRoleRequest;
 use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Services\Admin\RoleService;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
-use Exception;
+use Throwable;
 
 class RoleController extends Controller
 {
@@ -31,10 +32,10 @@ class RoleController extends Controller
         );
     }
 
-    public function store(StoreRoleRequest $request)
+    public function store(StoreRoleRequest $request): JsonResponse
     {
         try {
-            $role = $this->roleService->updateRole($request->validated());
+            $role = $this->roleService->createRole($request->validated());
 
             return response()->json([
                 'status'  => 'success',
@@ -69,7 +70,7 @@ class RoleController extends Controller
                 'status'  => 'success',
                 'message' => 'Role updated successfully.'
             ], 200);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Failed to update role: ' . $e->getMessage()
@@ -86,7 +87,7 @@ class RoleController extends Controller
                 'status'  => 'success',
                 'message' => 'Role deleted successfully.'
             ], 200);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Failed to delete role: ' . $e->getMessage()

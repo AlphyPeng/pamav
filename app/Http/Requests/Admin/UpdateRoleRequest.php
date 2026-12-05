@@ -23,6 +23,9 @@ class UpdateRoleRequest extends FormRequest
      */
     public function rules(): array
     {
+        $role = $this->route('role');
+        $roleId = is_object($role) ? $role->id : $role;
+
         return [
             'name' => [
                 'required',
@@ -30,7 +33,7 @@ class UpdateRoleRequest extends FormRequest
                 'max:255',
                 Rule::unique('roles', 'name')->where(function ($query) {
                     return $query->where('guard_name', $this->input('guard_name', 'web'));
-                })
+                })->ignore($roleId)
             ],
             'permissions' => ['required'],
         ];
