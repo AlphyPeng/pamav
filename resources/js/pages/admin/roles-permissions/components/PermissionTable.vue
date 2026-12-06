@@ -28,7 +28,7 @@
                     <v-btn icon="bx-show" size="small" variant="text" color="info" @click="viewPermission(item)" />
 
                     <!-- EDIT -->
-                    <v-btn icon="bx-edit" size="small" variant="text" color="primary" />
+                    <v-btn icon="bx-edit" size="small" variant="text" color="primary" @click="editPermission(item)" />
 
                     <!-- DELETE -->
                     <v-btn icon="bx-trash" size="small" variant="text" color="error" @click="openDeleteDialog(item)" />
@@ -149,13 +149,20 @@ const clearSearch = () => {
 const viewPermission = (permission) => {
     router.push({
         name: 'permissions.show',
-        query: {
-            tab: 'permissions',
-            id: permission.id,
+        params: {
+            id: permission.id
         },
     });
 };
 
+const editPermission = (permission) => {
+    router.push({
+        name: 'permissions.edit',
+        params: {
+            id: permission.id
+        },
+    });
+};
 
 // Delete Confirmation
 const openDeleteDialog = (permission) => {

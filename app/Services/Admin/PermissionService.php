@@ -28,6 +28,19 @@ class PermissionService
         });
     }
 
+    public function updatePermission(Permission $permission, array $data): Permission
+    {
+        return DB::transaction(function () use ($permission, $data) {
+            $permission->update([
+                'name' => $data['name'],
+            ]);
+
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            return $permission;
+        });
+    }
+
     public function deletePermission(Permission $permission): bool
     {
         return DB::transaction(function () use ($permission) {

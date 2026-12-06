@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Services\Admin\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 use Exception;
 
@@ -46,6 +47,13 @@ class UserController extends Controller
 
     public function show(User $user): JsonResponse
     {
+        if ($user->id === Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized action.'
+            ], 403);
+        }
+
         $user->load('roles:id,name');
 
         return response()->json([

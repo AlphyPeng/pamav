@@ -26,7 +26,8 @@
             </v-list-item-title>
             <v-list-itemSubtitle>Admin</v-list-itemSubtitle>
           </v-list-item>
-          <d-divider class="my-2" />
+
+          <v-divider class="my-2" />
 
           <!-- 👉 Profile -->
           <v-list-item link>
@@ -65,7 +66,7 @@
           </v-list-item>
 
           <!-- Divider -->
-          <d-divider class="my-2" />
+          <v-divider class="my-2" />
 
           <!-- 👉 Logout -->
           <v-list-item to="/login">

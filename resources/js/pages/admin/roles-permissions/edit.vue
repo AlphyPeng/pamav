@@ -17,7 +17,8 @@
             <!-- FORM -->
             <RoleForm v-if="currentTab === 'roles'" mode="edit" :initial-data="role" :permissions="permissions"
                 :loading="loading" @submit="handleUpdate" :errors="errors" @cancel="goBack" />
-            <PermissionForm v-else />
+            <PermissionForm v-else mode="edit" :initial-data="permission" :loading="loading" @submit="handleUpdate"
+                :errors="errors" @cancel="goBack" />
         </v-card>
     </v-container>
 </template>
@@ -40,6 +41,9 @@ const currentTab = computed(() => (route.name === 'roles.edit' ? 'roles' : 'perm
 const itemId = route.params.id;
 
 const role = ref({});
+const permission = ref({});
+
+// List of permissions for role tab
 const permissions = ref([]);
 
 const pageMeta = computed(() => {
@@ -58,15 +62,18 @@ const pageMeta = computed(() => {
 
 const fetchRolePermission = async () => {
     try {
+        let response;
+
         if (currentTab.value === 'roles') {
-            const response = await axios.get(`/api/admin/roles/${itemId}`)
+            response = await axios.get(`/api/admin/roles/${itemId}`)
             role.value = response.data.data;
-        } else {
-            console.log("permisi");
+        } else { // Permissions
+            response = await axios.get(`/api/admin/permissions/${itemId}`)
+            permission.value = response.data.data;
         }
 
     } catch (error) {
-        console.error("Failed to load roles:", error);
+        console.error(`Failed to load ${currentTab.value}:`, error);
 
         const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
         snackbar.triggerSnackbar(errorMessage, 'error');
@@ -81,8 +88,10 @@ const fetchPermissions = async () => {
     loading.value = true;
 
     try {
-        const response = await axios.get('/api/admin/roles/permissions');
-        permissions.value = response.data;
+        if (currentTab.value === 'roles') {
+            const response = await axios.get('/api/admin/roles/permissions');
+            permissions.value = response.data;
+        }
 
     } catch (error) {
         console.error("Failed to load permissions:", error);
@@ -96,7 +105,7 @@ const fetchPermissions = async () => {
 };
 
 const goBack = () => {
-    const tabQuery = currentTab.value ? 'roles' : 'permissions';
+    const tabQuery = currentTab.value === 'roles' ? 'roles' : 'permissions';
     router.push({ name: "roles-permissions.index", query: { tab: tabQuery } });
 };
 
@@ -114,8 +123,8 @@ const handleUpdate = async (formData) => {
 
         if (currentTab.value === 'roles') {
             response = await axios.patch(`/api/admin/roles/${itemId}`, formData)
-        } else {
-            console.log("permisi");
+        } else { // Permissions
+            response = await axios.patch(`/api/admin/permissions/${itemId}`, formData)
         }
 
         snackbar.triggerSnackbar(response.data.message, 'success');

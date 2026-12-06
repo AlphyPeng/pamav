@@ -3,17 +3,19 @@
         <v-row>
             <!-- PERMISSION NAME -->
             <v-col cols="12">
-                <v-text-field v-model="form.name" label="Name" :error-messages="errors.name" />
+                <v-text-field v-model="form.name"
+                    @update:model-value="(val) => (form.name = (val).toLowerCase().replace(' ', '.'))" label="Name"
+                    :error-messages="errors.name" :readonly="mode === 'view'" />
             </v-col>
         </v-row>
 
         <div class="d-flex justify-end ga-3 mt-4">
-            <v-btn variant="tonal" color="grey" @click="$emit('cancel')">
-                Cancel
+            <v-btn variant="tonal" color="grey" @click="$emit('cancel')" :loading="loading">
+                {{ mode === 'view' ? 'Back' : 'Cancel' }}
             </v-btn>
 
-            <v-btn type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
-                Submit Permission
+            <v-btn v-if="mode !== 'view'" type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
+                {{ mode === 'edit' ? 'Update Permission' : 'Create Permission' }}
             </v-btn>
         </div>
     </v-form>
@@ -30,6 +32,18 @@ import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
 import { reactive } from 'vue';
 
 const props = defineProps({
+    initialData: {
+        type: Object,
+        default: () => ({})
+    },
+    mode: {
+        type: String,
+        default: 'create'
+    },
+    permissions: {
+        type: Array,
+        default: () => [],
+    },
     loading: {
         type: Boolean,
         default: false
@@ -61,6 +75,12 @@ const handleSubmit = async () => {
 const resetForm = () => {
     form.name = '';
 };
+
+watch(() => props.initialData, (newVal) => {
+    if (newVal) {
+        form.name = newVal.name
+    }
+}, { immediate: true })
 
 defineExpose({ resetForm });
 

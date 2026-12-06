@@ -16,7 +16,7 @@
         </v-row>
 
         <div class="d-flex justify-end ga-3 mt-4">
-            <v-btn variant="tonal" color="grey" @click="$emit('cancel')">
+            <v-btn variant="tonal" color="grey" @click="$emit('cancel')" :loading="loading">
                 {{ mode === 'view' ? 'Back' : 'Cancel' }}
             </v-btn>
 

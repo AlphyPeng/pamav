@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 
 class UserService
@@ -44,6 +45,7 @@ class UserService
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
             })
+            ->where('id', '!=', Auth::id())
             ->latest('created_at')
             ->paginate($perPage);
     }
