@@ -21,16 +21,16 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn icon="bx-show" size="small" variant="text" color="info" @click="viewUser(item)"
-                        :loading="loading" :disabled="loading" />
+                    <v-btn v-if="auth.can('users.view')" icon="bx-show" size="small" variant="text" color="info"
+                        @click="viewUser(item)" :loading="loading" :disabled="loading" />
 
                     <!-- EDIT -->
-                    <v-btn icon="bx-edit" size="small" variant="text" color="primary" @click="editUser(item)"
-                        :loading="loading" :disabled="loading" />
+                    <v-btn v-if="auth.can('users.update')" icon="bx-edit" size="small" variant="text" color="primary"
+                        @click="editUser(item)" :loading="loading" :disabled="loading" />
 
                     <!-- DELETE -->
-                    <v-btn icon="bx-trash" size="small" variant="text" color="error" @click="openDeleteDialog(item)"
-                        :loading="loading" :disabled="loading" />
+                    <v-btn v-if="auth.can('users.delete')" icon="bx-trash" size="small" variant="text" color="error"
+                        @click="openDeleteDialog(item)" :loading="loading" :disabled="loading" />
                 </div>
             </template>
 
@@ -42,16 +42,21 @@
             </template>
         </v-data-table>
 
-        <ConfirmDialog v-model="isDeleteDialogOpen" title="User Delete"
-            :message="`Are you sure you want to delete this user <b>${selectedUser?.employee_id}</b>?`"
-            confirm-text="Delete" color="error" icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete" />
+        <ConfirmDialog v-model="isDeleteDialogOpen" title="User Delete" confirm-text="Delete" color="error"
+            icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete">
+            Are you sure you want to delete this user
+            <b>{{ selectedUser?.employee_id }}</b>?
+        </ConfirmDialog>
     </div>
 </template>
 
 <script setup>
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
+import { useAuthStore } from '@/stores/auth';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+
+const auth = useAuthStore();
 
 const router = useRouter();
 

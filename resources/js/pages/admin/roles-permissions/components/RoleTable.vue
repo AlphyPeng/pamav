@@ -25,13 +25,16 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn icon="bx-show" size="small" variant="text" color="info" @click="viewRole(item)" />
+                    <v-btn v-if="auth.can('roles-permissions.view')" icon="bx-show" size="small" variant="text"
+                        color="info" @click="viewRole(item)" />
 
                     <!-- EDIT -->
-                    <v-btn icon="bx-edit" size="small" variant="text" color="primary" @click="editRole(item)" />
+                    <v-btn v-if="auth.can('roles-permissions.update')" icon="bx-edit" size="small" variant="text"
+                        color="primary" @click="editRole(item)" />
 
                     <!-- DELETE -->
-                    <v-btn icon="bx-trash" size="small" variant="text" color="error" @click="openDeleteDialog(item)" />
+                    <v-btn v-if="auth.can('roles-permissions.delete')" icon="bx-trash" size="small" variant="text"
+                        color="error" @click="openDeleteDialog(item)" />
                 </div>
             </template>
 
@@ -48,17 +51,22 @@
             <v-pagination v-model="page" :length="totalPages" :total-visible="7" />
         </div>
 
-        <ConfirmDialog v-model="isDeleteDialogOpen" title="Role Delete"
-            :message="`Are you sure you want to delete this role <b>${selectedRole?.name}</b>?`" confirm-text="Delete"
-            color="error" icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete" />
+        <ConfirmDialog v-model="isDeleteDialogOpen" title="Role Delete" confirm-text="Delete" color="error"
+            icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete">
+            Are you sure you want to delete this role
+            <b>{{ selectedRole?.name }}</b>?
+        </ConfirmDialog>
     </div>
 </template>
 
 <script setup>
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
+import { useAuthStore } from '@/stores/auth';
 import dayjs from 'dayjs';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+
+const auth = useAuthStore();
 
 const router = useRouter();
 

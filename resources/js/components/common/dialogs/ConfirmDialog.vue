@@ -6,7 +6,10 @@
                 {{ title }}
             </v-card-title>
 
-            <v-card-text class="text-body-1 py-3" v-html="message">
+            <!-- <v-card-text class="text-body-1 py-3" v-html="message">
+            </v-card-text> -->
+            <v-card-text class="text-body-1 py-3">
+                <slot>{{ message }}</slot>
             </v-card-text>
 
             <v-card-actions class="px-4 pb-2">

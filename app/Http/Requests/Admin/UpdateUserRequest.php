@@ -30,14 +30,20 @@ class UpdateUserRequest extends FormRequest
             'middle_name'    => ['nullable', 'string', 'max:100'],
             'last_name'      => ['required', 'string', 'max:100'],
             'email'          => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'contact_number' => ['required', 'regex:/^9[0-9]{9}$/', 'unique:users,contact_number'],
+            'contact_number' => [
+                'required',
+                'regex:/^9[0-9]{9}$/',
+                Rule::unique('users', 'contact_number')->ignore($userId),
+            ],
             'street'         => ['nullable', 'string', 'max:255'],
             'barangay'       => ['nullable', 'string', 'max:100'],
             'city'           => ['nullable', 'string', 'max:100'],
             'province'       => ['nullable', 'string', 'max:100'],
             'zip'            => ['nullable', 'string', 'max:10'],
             'password'       => ['nullable', 'string', 'min:8'],
-            'avatar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'avatar' => $this->hasFile('avatar')
+                ? ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048']
+                : ['nullable'],
             'role_id'        => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')]
         ];
     }

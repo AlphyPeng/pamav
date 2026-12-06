@@ -17,25 +17,25 @@ export const routes = [
             path: "users",
             name: "users.index",
             component: () => import("@/pages/admin/users/index.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "users.view" },
           },
           {
             path: "users/create",
             name: "users.create",
             component: () => import("@/pages/admin/users/create.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "users.create" },
           },
           {
             path: "users/:id",
             name: "users.view",
             component: () => import("@/pages/admin/users/show.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "users.view" },
           },
           {
             path: "users/:id/edit",
             name: "users.edit",
             component: () => import("@/pages/admin/users/edit.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "users.update" },
           },
 
           // ROLES & PERMISSIONS
@@ -44,7 +44,7 @@ export const routes = [
             name: "roles-permissions.index",
             component: () =>
               import("@/pages/admin/roles-permissions/index.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "roles-permissions.view" },
           },
 
           // Roles
@@ -53,19 +53,25 @@ export const routes = [
             name: "roles.create",
             component: () =>
               import("@/pages/admin/roles-permissions/create.vue"),
-            meta: { requiresAuth: true },
+            meta: {
+              requiresAuth: true,
+              permission: "roles-permissions.create",
+            },
           },
           {
             path: "roles-permissions/roles/:id",
             name: "roles.show",
             component: () => import("@/pages/admin/roles-permissions/show.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "roles-permissions.view" },
           },
           {
             path: "roles-permissions/roles/:id/edit",
             name: "roles.edit",
             component: () => import("@/pages/admin/roles-permissions/edit.vue"),
-            meta: { requiresAuth: true },
+            meta: {
+              requiresAuth: true,
+              permission: "roles-permissions.update",
+            },
           },
 
           // Permissions
@@ -74,19 +80,25 @@ export const routes = [
             name: "permissions.create",
             component: () =>
               import("@/pages/admin/roles-permissions/create.vue"),
-            meta: { requiresAuth: true },
+            meta: {
+              requiresAuth: true,
+              permission: "roles-permissions.create",
+            },
           },
           {
             path: "roles-permissions/permissions/:id",
             name: "permissions.show",
             component: () => import("@/pages/admin/roles-permissions/show.vue"),
-            meta: { requiresAuth: true },
+            meta: { requiresAuth: true, permission: "roles-permissions.view" },
           },
           {
             path: "roles-permissions/permissions/:id/edit",
             name: "permissions.edit",
             component: () => import("@/pages/admin/roles-permissions/edit.vue"),
-            meta: { requiresAuth: true },
+            meta: {
+              requiresAuth: true,
+              permission: "roles-permissions.update",
+            },
           },
         ],
       },

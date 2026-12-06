@@ -48,9 +48,11 @@
             <v-pagination v-model="page" :length="totalPages" :total-visible="7" />
         </div>
 
-        <ConfirmDialog v-model="isDeleteDialogOpen" title="Permission Delete"
-            :message="`Are you sure you want to delete this permission <b>${selectedPermission?.name}</b>?`"
-            confirm-text="Delete" color="error" icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete" />
+        <ConfirmDialog v-model="isDeleteDialogOpen" title="Permission Delete" confirm-text="Delete" color="error"
+            icon="bx-trash" :loading="loading" @confirm="handleConfirmDelete">
+            Are you sure you want to delete this permission
+            <b>{{ selectedPermission?.name }}</b>?
+        </ConfirmDialog>
     </div>
 </template>
 

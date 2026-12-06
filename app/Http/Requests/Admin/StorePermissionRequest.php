@@ -27,6 +27,7 @@ class StorePermissionRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
+                'regex:/^[A-Za-z0-9 ._-]+$/',
                 Rule::unique('permissions', 'name')->where(function ($query) {
                     return $query->where('guard_name', $this->input('guard_name', 'web'));
                 })

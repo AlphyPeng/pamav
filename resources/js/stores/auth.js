@@ -12,6 +12,10 @@ export const useAuthStore = defineStore("auth", () => {
       const { data } = await axios.get("/api/profile");
 
       user.value = data.user;
+      roles.value = Array.isArray(data.roles) ? data.roles : [];
+      permissions.value = Array.isArray(data.permissions)
+        ? data.permissions
+        : [];
     } catch (e) {
       console.log(e);
       user.value = null;
@@ -20,7 +24,16 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
 
+  const can = (permission) => permissions.value.includes(permission);
+
   const isLoggedIn = computed(() => !!user.value);
 
-  return { user, roles, permissions, fetchUser, isLoggedIn };
+  return {
+    user,
+    roles,
+    permissions,
+    fetchUser,
+    can,
+    isLoggedIn,
+  };
 });

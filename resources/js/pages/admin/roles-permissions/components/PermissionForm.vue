@@ -18,8 +18,10 @@
         </div>
     </v-form>
 
-    <ConfirmDialog v-model="isCreateDialogOpen" title="Create Permission"
-        message="Are you sure you want to create this permission?" confirm-text="Submit" color="primary" icon="bx-check"
+    <ConfirmDialog v-model="isCreateDialogOpen" :title="mode === 'edit' ? 'Update Permission' : 'Create Permission'"
+        :message="mode === 'edit'
+            ? 'Are you sure you want to update changes?'
+            : 'Are you sure you want to create this permission?'" confirm-text="Submit" color="primary" icon="bx-check"
         :loading="loading" @confirm="handleSubmit" />
 </template>
 

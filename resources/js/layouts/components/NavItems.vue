@@ -1,7 +1,24 @@
 <script setup>
 import VerticalNavSectionTitle from '@/@layouts/components/VerticalNavSectionTitle.vue';
+import { useAuthStore } from '@/stores/auth';
 import VerticalNavGroup from '@layouts/components/VerticalNavGroup.vue';
 import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
+import { computed } from 'vue';
+
+const auth = useAuthStore();
+
+const adminItems = computed(() => [
+  {
+    title: 'Users',
+    to: { name: 'users.index' },
+    permission: 'users.view',
+  },
+  {
+    title: 'Roles & Permissions',
+    to: { name: 'roles-permissions.index', query: { tab: 'roles' } },
+    permission: 'roles-permissions.view',
+  },
+].filter((item) => auth.can(item.permission)));
 </script>
 
 <template>
@@ -16,7 +33,7 @@ import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
       title: 'Analytics',
       to: '/dashboard',
     }" />
-    <VerticalNavLink :item="{
+    <!-- <VerticalNavLink :item="{
       title: 'CRM',
       href: 'https://demos.themeselection.com/sneat-vuetify-vuejs-laravel-admin-template/demo-1/dashboards/crm',
       target: '_blank',
@@ -43,11 +60,11 @@ import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
       target: '_blank',
       badgeContent: 'Pro',
       badgeClass: 'bg-light-primary text-primary',
-    }" />
+    }" /> -->
   </VerticalNavGroup>
 
   <!-- 👉 Front Pages -->
-  <VerticalNavGroup :item="{
+  <!-- <VerticalNavGroup :item="{
     title: 'Front Pages',
     icon: 'bx-file',
     badgeContent: 'Pro',
@@ -78,26 +95,22 @@ import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
       href: 'https://demos.themeselection.com/sneat-vuetify-vuejs-laravel-admin-template/demo-1/front-pages/help-center',
       target: '_blank',
     }" />
-  </VerticalNavGroup>
+  </VerticalNavGroup> -->
 
   <!-- 👉 Apps & Pages -->
   <!-- Admin START -->
-  <VerticalNavSectionTitle :item="{
-    heading: 'Apps & Pages',
-  }" />
-  <VerticalNavGroup :item="{
-    title: 'Admin',
-    icon: 'bx-cog',
-  }">
-    <VerticalNavLink :item="{
-      title: 'Users',
-      to: { name: 'users.index' },
+  <template v-if="adminItems.length">
+    <VerticalNavSectionTitle :item="{
+      heading: 'Apps & Pages',
     }" />
-    <VerticalNavLink :item="{
-      title: 'Roles & Permissions',
-      to: { name: 'roles-permissions.index', query: { tab: 'roles' } },
-    }" />
-  </VerticalNavGroup>
+
+    <VerticalNavGroup :item="{
+      title: 'Admin',
+      icon: 'bx-cog',
+    }">
+      <VerticalNavLink v-for="item in adminItems" :key="item.title" :item="{ title: item.title, to: item.to }" />
+    </VerticalNavGroup>
+  </template>
   <!-- Admin END -->
 
   <VerticalNavLink :item="{

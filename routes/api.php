@@ -6,9 +6,9 @@ use App\Http\Controllers\ProfileController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+})->middleware(['auth:sanctum', 'active']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'index']);
     Route::patch('/change-theme/{theme}', [ProfileController::class, 'changeTheme']);
 });

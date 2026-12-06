@@ -12,7 +12,8 @@
                 </v-col>
 
                 <v-col cols="12" md="auto">
-                    <v-btn color="primary" prepend-icon="bx-user-plus" @click="createUser">
+                    <v-btn v-if="auth.can('users.create')" color="primary" prepend-icon="bx-user-plus"
+                        @click="createUser">
                         Add User
                     </v-btn>
                 </v-col>
@@ -35,6 +36,7 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { useSnackbarStore } from '@/stores/snackbar';
 import debounce from "lodash/debounce";
 import { computed, onMounted, ref } from "vue";
@@ -42,6 +44,8 @@ import { useRoute, useRouter } from "vue-router";
 
 import UserFilter from "./components/UserFilter.vue";
 import UserTable from "./components/UserTable.vue";
+
+const auth = useAuthStore();
 
 const snackbar = useSnackbarStore();
 

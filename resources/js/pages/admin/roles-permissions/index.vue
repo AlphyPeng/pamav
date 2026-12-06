@@ -11,7 +11,8 @@
                     </div>
                 </v-col>
                 <v-col cols="12" md="auto">
-                    <v-btn color="primary" :prepend-icon="buttonConfig.icon" @click="handleCreate(activeTab)">
+                    <v-btn v-if="auth.can('roles-permissions.create')" color="primary" :prepend-icon="buttonConfig.icon"
+                        @click="handleCreate(activeTab)">
                         {{ buttonConfig.text }}
                     </v-btn>
                 </v-col>
@@ -43,12 +44,15 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { useSnackbarStore } from '@/stores/snackbar';
 import { ref } from 'vue';
 import { useRoute, useRouter } from "vue-router";
 
 import PermissionTable from "./components/PermissionTable.vue";
 import RoleTable from "./components/RoleTable.vue";
+
+const auth = useAuthStore();
 
 const snackbar = useSnackbarStore();
 
