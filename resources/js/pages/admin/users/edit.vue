@@ -88,6 +88,7 @@ const handleUpdate = async (formData) => {
 
         snackbar.triggerSnackbar(response.data.message, 'success');
         fetchUser();
+        fetchRoles();
 
     } catch (error) {
         if (error.response?.status === 422) {

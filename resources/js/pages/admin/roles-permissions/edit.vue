@@ -23,10 +23,13 @@
 </template>
 
 <script setup>
+import { useSnackbarStore } from '@/stores/snackbar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PermissionForm from './components/PermissionForm.vue';
 import RoleForm from './components/RoleForm.vue';
+
+const snackbar = useSnackbarStore();
 
 const route = useRoute();
 const router = useRouter();
@@ -103,16 +106,21 @@ onMounted(() => {
 });
 
 const handleUpdate = async (formData) => {
-    // console.log("aw");
     loading.value = true;
     errors.value = {};
 
     try {
+        let response;
+
         if (currentTab.value === 'roles') {
-            const response = await axios.patch(`/api/admin/roles/${itemId}`, formData)
+            response = await axios.patch(`/api/admin/roles/${itemId}`, formData)
         } else {
             console.log("permisi");
         }
+
+        snackbar.triggerSnackbar(response.data.message, 'success');
+        fetchRolePermission();
+        fetchPermissions();
 
     } catch (error) {
         if (error.response?.status === 422) {

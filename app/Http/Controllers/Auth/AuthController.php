@@ -19,6 +19,8 @@ class AuthController extends Controller
             'password'    => 'required'
         ]);
 
+        $credentials['status'] = 'active';
+
         if (!Auth::attempt($credentials)) {
             return response()->json([
                 'message' => 'Invalid credentials'

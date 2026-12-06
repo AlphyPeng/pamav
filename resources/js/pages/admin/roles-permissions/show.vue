@@ -17,7 +17,7 @@
             <!-- FORM -->
             <RoleForm v-if="currentTab === 'roles'" mode="view" :initial-data="role" :permissions="permissions"
                 :loading="loading" @cancel="goBack" />
-            <PermissionForm v-else />
+            <PermissionForm v-else mode="view" :initial-data="permission" />
         </v-card>
     </v-container>
 </template>
@@ -36,6 +36,9 @@ const currentTab = computed(() => (route.name === 'roles.show' ? 'roles' : 'perm
 const itemId = route.params.id;
 
 const role = ref({});
+const permission = ref({});
+
+// List of permissions for role tab
 const permissions = ref([]);
 
 const pageMeta = computed(() => {
@@ -54,11 +57,14 @@ const pageMeta = computed(() => {
 
 const fetchRolePermission = async () => {
     try {
+        let response;
+
         if (currentTab.value === 'roles') {
-            const response = await axios.get(`/api/admin/roles/${itemId}`)
+            response = await axios.get(`/api/admin/roles/${itemId}`)
             role.value = response.data.data;
         } else {
-            console.log("permisi");
+            response = await axios.get(`/api/admin/roles/${itemId}`)
+            permission.value = response.data.data;
         }
 
     } catch (error) {
