@@ -21,7 +21,7 @@ class UserController extends Controller
     {
         $perPage = $request->integer('per_page', 10);
 
-        $filters = $request->only(['search', 'status']);
+        $filters = $request->only(['search', 'role', 'status']);
 
         $users = $this->userService->getPaginatedUsers($filters, $perPage);
 

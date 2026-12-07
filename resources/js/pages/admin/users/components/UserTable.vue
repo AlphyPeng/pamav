@@ -10,6 +10,13 @@
                 </v-avatar>
             </template>
 
+            <!-- ROLE -->
+            <template #item.roles="{ item }">
+                <div v-for="role in item.roles">
+                    {{ role.name }}
+                </div>
+            </template>
+
             <!-- STATUS -->
             <template #item.status="{ item }">
                 <v-chip :color="getStatusColor(item.status)" size="small" variant="tonal">
@@ -95,28 +102,35 @@ const headers = [
     {
         title: "First Name",
         key: "first_name",
-        width: 250,
+        width: 150,
         align: "center",
         sortable: false,
     },
     {
         title: "Last Name",
         key: "last_name",
-        width: 250,
+        width: 150,
         align: "center",
         sortable: false,
     },
     {
         title: "Email",
         key: "email",
-        width: 300,
+        width: 250,
+        align: "center",
+        sortable: false,
+    },
+    {
+        title: "Role",
+        key: "roles",
+        width: 160,
         align: "center",
         sortable: false,
     },
     {
         title: "Status",
         key: "status",
-        width: 120,
+        width: 100,
         align: "center",
         sortable: false,
     },

@@ -17,6 +17,7 @@ class UserService
     public function getPaginatedUsers(array $filters, int $perPage): LengthAwarePaginator
     {
         $search = $filters['search'] ?? null;
+        $role   = $filters['role'] ?? null;
         $status = $filters['status'] ?? null;
 
         return User::query()
@@ -31,6 +32,7 @@ class UserService
                 'created_at',
                 'updated_at'
             ])
+            ->with('roles:name')
             // SEARCH
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
@@ -44,6 +46,9 @@ class UserService
             // STATUS FILTER
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
+            })
+            ->when($role, function ($query) use ($role) {
+                $query->whereHas('roles', fn($q) => $q->where('roles.name', $role));
             })
             ->where('id', '!=', Auth::id())
             ->latest('created_at')
@@ -92,14 +97,17 @@ class UserService
     {
         $oldAvatar = $user->avatar;
         $newAvatarPath = null;
+        $removeAvatar = filter_var($data['remove_avatar'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if (isset($data['avatar']) && $data['avatar'] instanceof UploadedFile) {
             $newAvatarPath = Storage::disk('public')->putFile('avatars', $data['avatar']);
+
+            $removeAvatar = false;
         }
 
         try {
-            $updatedUser = DB::transaction(function () use ($user, $data, $newAvatarPath) {
-                $updateData = $this->prepareUserData($data, $newAvatarPath);
+            $updatedUser = DB::transaction(function () use ($user, $data, $newAvatarPath, $removeAvatar) {
+                $updateData = $this->prepareUserData($data, $newAvatarPath, $removeAvatar);
                 $user->update($updateData);
 
                 if (array_key_exists('role_id', $data)) {
@@ -109,7 +117,7 @@ class UserService
                 return $user->fresh('roles');
             });
 
-            if ($newAvatarPath && $oldAvatar) {
+            if (($newAvatarPath || $removeAvatar) && $oldAvatar) {
                 Storage::disk('public')->delete($oldAvatar);
             }
 
@@ -123,7 +131,7 @@ class UserService
         }
     }
 
-    private function prepareUserData(array $data, ?string $newAvatarPath): array
+    private function prepareUserData(array $data, ?string $newAvatarPath, bool $removeAvatar = false): array
     {
         $fields = [
             'employee_id',
@@ -142,6 +150,8 @@ class UserService
 
         if ($newAvatarPath) {
             $updateData['avatar'] = $newAvatarPath;
+        } else if ($removeAvatar) {
+            $updateData['avatar'] = null;
         }
 
         if (!empty($data['contact_number'])) {

@@ -10,7 +10,7 @@
 
                 <!-- UPLOAD PHOTO-->
                 <div v-if="mode !== 'view'" class="d-flex flex-column justify-center gap-2">
-                    <div class="d-flex flex-wrap">
+                    <div class="d-flex flex-wrap gap-2">
                         <v-btn color="primary" @click="refInputEl?.click()" prepend-icon="bx-upload">
                             <v-icon icon="bx-cloud-upload" class="d-sm-none" />
                             <span class="d-none d-sm-block">Upload new photo</span>
@@ -18,6 +18,11 @@
 
                         <input ref="refInputEl" type="file" name="file" accept=".jpeg, .png, .jpg" hidden
                             @input="changeAvatar" />
+
+                        <v-btn type="button" color="error" variant="tonal" @click="removeAvatar"
+                            :disabled="!avatarPreview">
+                            <span class="d-none d-sm-block">Remove Photo</span>
+                        </v-btn>
                     </div>
                     <p class="text-body-1 mb-0">
                         Allowed JPG, JPEG or PNG. Max size of 2 MB
@@ -167,6 +172,9 @@ const props = defineProps({
 const emit = defineEmits(['cancel', 'submit']);
 
 const isCreateDialogOpen = ref(false);
+const refInputEl = ref();
+const avatarPreview = ref(null);
+const avatarRemoved = ref(false);
 
 const form = ref({
     avatar: null,
@@ -206,21 +214,28 @@ watch(() => props.initialData, (newVal) => {
     }
 }, { immediate: true, deep: true });
 
-const refInputEl = ref();
-const avatarPreview = ref(null);
-
 const changeAvatar = event => {
     const { files } = event.target
     if (files && files.length) {
-        form.value.avatar = files[0]
+        form.value.avatar = files[0];
+        avatarRemoved.value = false;
 
-        const fileReader = new FileReader()
+        const fileReader = new FileReader();
         fileReader.readAsDataURL(files[0])
         fileReader.onload = () => {
             if (typeof fileReader.result === 'string') {
                 avatarPreview.value = fileReader.result
             }
         }
+    }
+};
+
+const removeAvatar = () => {
+    avatarPreview.value = null
+    avatarRemoved.value = true
+
+    if (refInputEl.value) {
+        refInputEl.value.value = ''
     }
 };
 
@@ -234,6 +249,10 @@ const handleSubmit = async () => {
     for (const key in form.value) {
         if (form.value[key] !== null && form.value[key] !== '') {
             formData.append(key, form.value[key]);
+
+            if (avatarRemoved.value) {
+                formData.append('remove_avatar', '1');
+            }
         }
     }
 
@@ -252,6 +271,7 @@ const resetForm = () => {
     form.value.avatar = null;
 
     avatarPreview.value = null;
+    avatarRemoved.value = false;
 
     if (refInputEl.value) {
         refInputEl.value.value = '';

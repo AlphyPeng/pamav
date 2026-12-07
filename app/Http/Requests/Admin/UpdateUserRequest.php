@@ -44,6 +44,7 @@ class UpdateUserRequest extends FormRequest
             'avatar' => $this->hasFile('avatar')
                 ? ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048']
                 : ['nullable'],
+            'remove_avatar'  => ['sometimes', 'boolean'],
             'role_id'        => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')]
         ];
     }

@@ -34,7 +34,7 @@
 
 <script setup>
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
-import { defineEmits, reactive } from 'vue';
+import { reactive } from 'vue';
 
 const props = defineProps({
     initialData: {

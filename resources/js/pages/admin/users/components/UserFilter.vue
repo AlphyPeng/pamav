@@ -7,6 +7,11 @@
             </v-col>
 
             <v-col cols="12" md="3">
+                <v-autocomplete v-model="role" :items="roleList" item-title="name" item-value="name" label="Role"
+                    clearable />
+            </v-col>
+
+            <v-col cols="12" md="3">
                 <v-select v-model="status" label="Status" :items="statusOptions" clearable />
             </v-col>
         </v-row>
@@ -14,7 +19,15 @@
 </template>
 
 <script setup>
+const props = defineProps({
+    roleList: {
+        type: Array,
+        default: () => [],
+    }
+})
+
 const search = defineModel('search');
+const role = defineModel('role');
 const status = defineModel('status');
 
 const statusOptions = [
@@ -27,5 +40,6 @@ const statusOptions = [
         value: "inactive",
     }
 ];
+
 </script>
 <style></style>

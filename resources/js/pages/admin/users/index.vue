@@ -20,7 +20,7 @@
             </v-row>
 
             <!-- FILTERS -->
-            <UserFilter v-model:search="search" v-model:status="status" />
+            <UserFilter v-model:search="search" v-model:role="role" v-model:status="status" :role-list="roleOptions" />
 
             <v-divider class="mb-4" />
 
@@ -65,6 +65,7 @@ const router = useRouter();
 */
 
 const search = ref(route.query.search || "");
+const role = ref(route.query.role || null);
 const status = ref(route.query.status || null);
 
 const page = ref(parseInt(route.query.page) || 1);
@@ -72,6 +73,7 @@ const perPage = ref(parseInt(route.query.per_page) || 10);
 
 const loading = ref(false);
 const users = ref([]);
+const roleOptions = ref([]);
 
 const totalItems = ref(0);
 
@@ -103,6 +105,7 @@ const syncToUrl = () => {
             page: page.value,
             per_page: perPage.value,
             search: search.value || undefined,
+            role: role.value || undefined,
             status: status.value || undefined,
         },
     });
@@ -116,6 +119,7 @@ const fetchUsers = async () => {
         const response = await axios.get('/api/admin/users', {
             params: {
                 search: search.value,
+                role: role.value,
                 status: status.value,
                 page: page.value,
                 per_page: perPage.value,
@@ -139,6 +143,23 @@ const fetchUsers = async () => {
 const debouncedGetUsers = debounce(() => {
     fetchUsers();
 }, 500);
+
+
+const fetchRoles = async () => {
+    try {
+        const response = await axios.get('/api/admin/users/roles')
+        roleOptions.value = response.data;
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+
+        const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+        snackbar.triggerSnackbar(errorMessage, 'error');
+
+    } finally {
+        loading.value = false
+    }
+};
 
 const handleDelete = async (user) => {
     loading.value = true;
@@ -165,13 +186,14 @@ const handleDelete = async (user) => {
 |--------------------------------------------------------------------------
 */
 
-watch([search, status], () => {
+watch([search, role, status], () => {
     page.value = 1;
     debouncedGetUsers();
 });
 
 watch(page, () => {
     fetchUsers();
+    fetchRoles();
 });
 
 /*
@@ -181,6 +203,7 @@ watch(page, () => {
 */
 onMounted(() => {
     fetchUsers();
+    fetchRoles();
 })
 </script>
 <style></style>
