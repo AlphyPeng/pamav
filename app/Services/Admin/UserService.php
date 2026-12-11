@@ -60,7 +60,7 @@ class UserService
             $user = User::create([
                 'employee_id'    => $data['employee_id'],
                 'first_name'     => $data['first_name'],
-                'middle_name'    => $data['middle_name'],
+                'middle_name'    => $data['middle_name'] ?? null,
                 'last_name'      => $data['last_name'],
                 'email'          => $data['email'],
                 'contact_number' => '+63' . $data['contact_number'],
