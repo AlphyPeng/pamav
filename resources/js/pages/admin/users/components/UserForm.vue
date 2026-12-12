@@ -68,8 +68,9 @@
                 </v-text-field>
             </v-col>
             <v-col v-if="mode !== 'view'" md="4" cols="12">
-                <v-text-field type="password" v-model="form.password" :error-messages="errors.password"
-                    :readonly="mode === 'view'">
+                <v-text-field :type="isPasswordVisible ? 'text' : 'password'" v-model="form.password"
+                    :error-messages="errors.password" :append-inner-icon="isPasswordVisible ? 'bx-hide' : 'bx-show'"
+                    @click:append-inner="isPasswordVisible = !isPasswordVisible" :readonly="mode === 'view'">
                     <template #label>
                         Password <span v-if="mode !== 'view'" class="text-error">*</span>
                     </template>
@@ -192,6 +193,8 @@ const form = ref({
     province: '',
     zip: '',
 });
+
+const isPasswordVisible = ref(false);
 
 watch(() => props.initialData, (newVal) => {
     if (newVal) {

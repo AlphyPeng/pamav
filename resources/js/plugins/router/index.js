@@ -10,10 +10,7 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore();
 
-  // only fetch once if not loaded yet
-  if (auth.user === null) {
-    await auth.fetchUser();
-  }
+  await auth.fetchUser();
 
   const isLoggedIn = auth.isLoggedIn;
 

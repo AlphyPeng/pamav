@@ -25,16 +25,28 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn v-if="auth.can('roles-permissions.view')" icon="bx-show" size="small" variant="text"
-                        color="info" @click="viewRole(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.view')" text="View" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-show" size="small" variant="text" color="info"
+                                @click="viewRole(item)" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- EDIT -->
-                    <v-btn v-if="auth.can('roles-permissions.update')" icon="bx-edit" size="small" variant="text"
-                        color="primary" @click="editRole(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.update')" text="Edit" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-edit" size="small" variant="text" color="primary"
+                                @click="editRole(item)" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- DELETE -->
-                    <v-btn v-if="auth.can('roles-permissions.delete')" icon="bx-trash" size="small" variant="text"
-                        color="error" @click="openDeleteDialog(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.delete')" text="Delete" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-trash" size="small" variant="text" color="error"
+                                @click="openDeleteDialog(item)" />
+                        </template>
+                    </v-tooltip>
                 </div>
             </template>
 

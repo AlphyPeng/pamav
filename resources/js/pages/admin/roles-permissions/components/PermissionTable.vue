@@ -25,13 +25,28 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn icon="bx-show" size="small" variant="text" color="info" @click="viewPermission(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.view')" text="View" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-show" size="small" variant="text" color="info"
+                                @click="viewPermission(item)" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- EDIT -->
-                    <v-btn icon="bx-edit" size="small" variant="text" color="primary" @click="editPermission(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.update')" text="View" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-edit" size="small" variant="text" color="primary"
+                                @click="editPermission(item)" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- DELETE -->
-                    <v-btn icon="bx-trash" size="small" variant="text" color="error" @click="openDeleteDialog(item)" />
+                    <v-tooltip v-if="auth.can('roles-permissions.delete')" text="View" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-trash" size="small" variant="text" color="error"
+                                @click="openDeleteDialog(item)" />
+                        </template>
+                    </v-tooltip>
                 </div>
             </template>
 
@@ -58,9 +73,12 @@
 
 <script setup>
 import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
+import { useAuthStore } from '@/stores/auth';
 import dayjs from 'dayjs';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+
+const auth = useAuthStore();
 
 const router = useRouter();
 

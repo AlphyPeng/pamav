@@ -65,7 +65,7 @@ const fetchRolePermission = async () => {
         if (currentTab.value === 'roles') {
             response = await axios.get(`/api/admin/roles/${itemId}`)
             role.value = response.data.data;
-        } else { // Permissions
+        } else {
             response = await axios.get(`/api/admin/permissions/${itemId}`)
             permission.value = response.data.data;
         }

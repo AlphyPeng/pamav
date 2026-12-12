@@ -24,12 +24,14 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { useSnackbarStore } from '@/stores/snackbar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PermissionForm from './components/PermissionForm.vue';
 import RoleForm from './components/RoleForm.vue';
 
+const auth = useAuthStore();
 const snackbar = useSnackbarStore();
 
 const route = useRoute();
@@ -67,7 +69,7 @@ const fetchRolePermission = async () => {
         if (currentTab.value === 'roles') {
             response = await axios.get(`/api/admin/roles/${itemId}`)
             role.value = response.data.data;
-        } else { // Permissions
+        } else {
             response = await axios.get(`/api/admin/permissions/${itemId}`)
             permission.value = response.data.data;
         }
@@ -123,13 +125,15 @@ const handleUpdate = async (formData) => {
 
         if (currentTab.value === 'roles') {
             response = await axios.patch(`/api/admin/roles/${itemId}`, formData)
-        } else { // Permissions
+        } else {
             response = await axios.patch(`/api/admin/permissions/${itemId}`, formData)
         }
 
         snackbar.triggerSnackbar(response.data.message, 'success');
         fetchRolePermission();
         fetchPermissions();
+
+        await auth.refresh();
 
     } catch (error) {
         if (error.response?.status === 422) {

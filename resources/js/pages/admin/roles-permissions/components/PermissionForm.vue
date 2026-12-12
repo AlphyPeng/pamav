@@ -11,7 +11,7 @@
 
         <div class="d-flex justify-end ga-3 mt-4">
             <v-btn variant="tonal" color="grey" @click="$emit('cancel')" :loading="loading">
-                {{ mode === 'view' ? 'Back' : 'Cancel' }}
+                Cancel
             </v-btn>
 
             <v-btn v-if="mode !== 'view'" type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
@@ -39,10 +39,6 @@ const props = defineProps({
     mode: {
         type: String,
         default: 'create'
-    },
-    permissions: {
-        type: Array,
-        default: () => [],
     },
     loading: {
         type: Boolean,
@@ -76,11 +72,15 @@ const resetForm = () => {
     form.name = '';
 };
 
-watch(() => props.initialData, (newVal) => {
-    if (newVal) {
-        form.name = newVal.name
-    }
-}, { immediate: true })
+watch(
+    () => props.initialData,
+    (newVal) => {
+        if (newVal) {
+            form.name = newVal.name ?? ''
+        }
+    },
+    { immediate: true }
+)
 
 defineExpose({ resetForm });
 

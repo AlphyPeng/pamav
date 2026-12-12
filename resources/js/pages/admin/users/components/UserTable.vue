@@ -28,16 +28,28 @@
             <template #item.actions="{ item }">
                 <div class="d-flex justify-center ga-1">
                     <!-- VIEW -->
-                    <v-btn v-if="auth.can('users.view')" icon="bx-show" size="small" variant="text" color="info"
-                        @click="viewUser(item)" :loading="loading" :disabled="loading" />
+                    <v-tooltip v-if="auth.can('users.view')" text="View" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-show" size="small" variant="text" color="info"
+                                @click="viewUser(item)" :loading="loading" :disabled="loading" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- EDIT -->
-                    <v-btn v-if="auth.can('users.update')" icon="bx-edit" size="small" variant="text" color="primary"
-                        @click="editUser(item)" :loading="loading" :disabled="loading" />
+                    <v-tooltip v-if="auth.can('users.update')" text="Edit" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-edit" size="small" variant="text" color="primary"
+                                @click="editUser(item)" :loading="loading" :disabled="loading" />
+                        </template>
+                    </v-tooltip>
 
                     <!-- DELETE -->
-                    <v-btn v-if="auth.can('users.delete')" icon="bx-trash" size="small" variant="text" color="error"
-                        @click="openDeleteDialog(item)" :loading="loading" :disabled="loading" />
+                    <v-tooltip v-if="auth.can('users.view')" text="Delete" location="top">
+                        <template #activator="{ props }">
+                            <v-btn v-bind="props" icon="bx-trash" size="small" variant="text" color="error"
+                                @click="openDeleteDialog(item)" :loading="loading" :disabled="loading" />
+                        </template>
+                    </v-tooltip>
                 </div>
             </template>
 

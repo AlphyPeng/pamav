@@ -32,12 +32,14 @@ class PermissionService
     {
         return DB::transaction(function () use ($permission, $data) {
             $permission->update([
-                'name' => $data['name'],
+                'name'       => $data['name'],
+                'guard_name' => $data['guard_name'] ?? $permission->guard_name,
             ]);
 
+            // Clear the Spatie permission cache
             app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-            return $permission;
+            return $permission->fresh();
         });
     }
 

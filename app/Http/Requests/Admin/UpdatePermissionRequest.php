@@ -23,7 +23,7 @@ class UpdatePermissionRequest extends FormRequest
      */
     public function rules(): array
     {
-        $permission = $this->route('permission');
+        $permission = $this->route('permission') ?? $this->route('id');
         $permissionId = is_object($permission) ? $permission->id : $permission;
 
         return [
@@ -32,11 +32,13 @@ class UpdatePermissionRequest extends FormRequest
                 'string',
                 'max:255',
                 'regex:/^[A-Za-z0-9 ._-]+$/',
-                Rule::unique('permissions', 'name')->where(function ($query) {
-                    return $query->where('guard_name', $this->input('guard_name', 'web'));
-                })->ignore($permissionId)
+                Rule::unique('permissions', 'name')
+                    ->where(function ($query) {
+                        return $query->where('guard_name', $this->input('guard_name', 'web'));
+                    })
+                    ->ignore($permissionId),
             ],
-            'guard_name' => ['nullable', 'string', 'in:web,api']
+            'guard_name' => ['nullable', 'string', 'in:web,api'],
         ];
     }
 }
