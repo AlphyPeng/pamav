@@ -36,6 +36,8 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('admin')->group(function (
     |--------------------------------------------------------------------------
     */
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:roles-permissions.view');
+    Route::get('/permissions/{permission}', [PermissionController::class, 'show'])->middleware('permission:roles-permissions.view');
     Route::post('/permissions', [PermissionController::class, 'store'])->middleware('permission:roles-permissions.create');
+    Route::patch('/permissions/{permission}', [PermissionController::class, 'update'])->middleware('permission:roles-permissions.update');
     Route::delete('/permissions/{permission}', [PermissionController::class, 'destroy'])->middleware('permission:roles-permissions.delete');
 });

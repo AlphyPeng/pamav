@@ -17,16 +17,19 @@
             <!-- FORM -->
             <RoleForm v-if="currentTab === 'roles'" mode="view" :initial-data="role" :permissions="permissions"
                 :loading="loading" @cancel="goBack" />
-            <PermissionForm v-else mode="view" :initial-data="permission" />
+            <PermissionForm v-else mode="view" :initial-data="permission" :loading="loading" @cancel="goBack" />
         </v-card>
     </v-container>
 </template>
 
 <script setup>
+import { useSnackbarStore } from '@/stores/snackbar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PermissionForm from './components/PermissionForm.vue';
 import RoleForm from './components/RoleForm.vue';
+
+const snackbar = useSnackbarStore();
 
 const route = useRoute();
 const router = useRouter();
@@ -63,7 +66,7 @@ const fetchRolePermission = async () => {
             response = await axios.get(`/api/admin/roles/${itemId}`)
             role.value = response.data.data;
         } else {
-            response = await axios.get(`/api/admin/roles/${itemId}`)
+            response = await axios.get(`/api/admin/permissions/${itemId}`)
             permission.value = response.data.data;
         }
 
@@ -98,7 +101,7 @@ const fetchPermissions = async () => {
 };
 
 const goBack = () => {
-    const tabQuery = currentTab.value ? 'roles' : 'permissions';
+    const tabQuery = currentTab.value === 'roles' ? 'roles' : 'permissions';
     router.push({ name: "roles-permissions.index", query: { tab: tabQuery } });
 };
 

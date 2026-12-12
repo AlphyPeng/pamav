@@ -28,6 +28,21 @@ class PermissionService
         });
     }
 
+    public function updatePermission(Permission $permission, array $data): Permission
+    {
+        return DB::transaction(function () use ($permission, $data) {
+            $permission->update([
+                'name'       => $data['name'],
+                'guard_name' => $data['guard_name'] ?? $permission->guard_name,
+            ]);
+
+            // Clear the Spatie permission cache
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            return $permission->fresh();
+        });
+    }
+
     public function deletePermission(Permission $permission): bool
     {
         return DB::transaction(function () use ($permission) {

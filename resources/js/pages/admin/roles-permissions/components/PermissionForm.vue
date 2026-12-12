@@ -8,12 +8,12 @@
         </v-row>
 
         <div class="d-flex justify-end ga-3 mt-4">
-            <v-btn variant="tonal" color="grey" @click="$emit('cancel')">
+            <v-btn variant="tonal" color="grey" @click="$emit('cancel')" :loading="loading">
                 Cancel
             </v-btn>
 
-            <v-btn type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
-                Submit Permission
+            <v-btn v-if="mode !== 'view'" type="submit" color="primary" prepend-icon="bx bx-check" :loading="loading">
+                {{ mode === 'edit' ? 'Update Permission' : 'Create Permission' }}
             </v-btn>
         </div>
     </v-form>
@@ -30,6 +30,14 @@ import ConfirmDialog from '@/components/common/dialogs/ConfirmDialog.vue';
 import { reactive } from 'vue';
 
 const props = defineProps({
+    initialData: {
+        type: Object,
+        default: () => ({})
+    },
+    mode: {
+        type: String,
+        default: 'create'
+    },
     loading: {
         type: Boolean,
         default: false
@@ -61,6 +69,16 @@ const handleSubmit = async () => {
 const resetForm = () => {
     form.name = '';
 };
+
+watch(
+    () => props.initialData,
+    (newVal) => {
+        if (newVal) {
+            form.name = newVal.name ?? ''
+        }
+    },
+    { immediate: true }
+)
 
 defineExpose({ resetForm });
 
