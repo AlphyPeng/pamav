@@ -4,7 +4,7 @@
             <!-- HEADER -->
             <v-row align="center" justify="space-between">
                 <v-col cols="12" md="6">
-                    <div class="text-h4 font-weight-medium">View User</div>
+                    <div class="text-h4 font-weight-medium">Edit User</div>
 
                     <div class="text-body-2 text-medium-emphasis mt-1">
                         Update the user account details and profile information below.
