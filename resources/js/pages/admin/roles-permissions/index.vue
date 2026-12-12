@@ -164,6 +164,8 @@ const handleDelete = async (val) => {
         fetchData();
         snackbar.triggerSnackbar(response.data.message, 'success');
 
+        await auth.refresh();
+
     } catch (error) {
         console.error('An unexpected error occurred:', error);
 

@@ -24,12 +24,14 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import { useSnackbarStore } from '@/stores/snackbar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PermissionForm from './components/PermissionForm.vue';
 import RoleForm from './components/RoleForm.vue';
 
+const auth = useAuthStore();
 const snackbar = useSnackbarStore();
 
 const route = useRoute();
@@ -128,6 +130,8 @@ const handleUpdate = async (formData) => {
         snackbar.triggerSnackbar(response.data.message, 'success');
         fetchRolePermission();
         fetchPermissions();
+
+        await auth.refresh();
 
     } catch (error) {
         if (error.response?.status === 422) {

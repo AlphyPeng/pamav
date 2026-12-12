@@ -24,6 +24,8 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
 
+  const refresh = () => fetchUser();
+
   const can = (permission) => permissions.value.includes(permission);
 
   const isLoggedIn = computed(() => !!user.value);
@@ -33,6 +35,7 @@ export const useAuthStore = defineStore("auth", () => {
     roles,
     permissions,
     fetchUser,
+    refresh,
     can,
     isLoggedIn,
   };
