@@ -35,6 +35,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by(($request->user()?->id ?? $request->ip()));
         });
 
-        Gate::define('viewLogViewer', fn($user) => $user->hasRole('admin'));
+        Gate::define('viewLogViewer', fn($user) => $user->can('logs.view'));
     }
 }
