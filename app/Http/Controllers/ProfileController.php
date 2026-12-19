@@ -14,7 +14,22 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         return response()->json([
-            'user'        => $user,
+            'user' => $user->only([
+                'employee_id',
+                'first_name',
+                'middle_name',
+                'last_name',
+                'email',
+                'contact_number',
+                'street',
+                'barangay',
+                'city',
+                'province',
+                'zip',
+                'avatar',
+                'theme',
+                'status'
+            ]),
             'roles'       => $user->getRoleNames(),
             'permissions' => $user->getAllPermissions()->pluck('name')->values()
         ]);

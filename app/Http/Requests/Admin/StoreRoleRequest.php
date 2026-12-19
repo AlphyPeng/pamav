@@ -12,7 +12,7 @@ class StoreRoleRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('roles-permissions.create') ?? false;
     }
 
     /**
@@ -32,7 +32,8 @@ class StoreRoleRequest extends FormRequest
                     return $query->where('guard_name', $this->input('guard_name', 'web'));
                 })
             ],
-            'permissions' => ['required'],
+            'permissions'   => ['required', 'array', 'min:1'],
+            'permissions.*' => ['integer', Rule::exists('permissions', 'id')->where('guard_name', 'web')],
 
         ];
     }

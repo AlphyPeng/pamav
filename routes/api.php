@@ -8,7 +8,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware(['auth:sanctum', 'active']);
 
-Route::middleware(['auth:sanctum', 'active'])->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'index']);
     Route::patch('/change-theme/{theme}', [ProfileController::class, 'changeTheme']);
 });

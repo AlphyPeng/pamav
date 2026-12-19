@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StorePermissionRequest;
 use App\Http\Requests\Admin\UpdatePermissionRequest;
 use App\Services\Admin\PermissionService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Permission;
 use Throwable;
 
@@ -32,6 +33,8 @@ class PermissionController extends Controller
                 'data'    => $permission,
             ], 201);
         } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Failed to create permission.'
@@ -57,6 +60,8 @@ class PermissionController extends Controller
                 'message' => 'Permission updated successfully.'
             ], 200);
         } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Failed to update permission.'
@@ -89,6 +94,8 @@ class PermissionController extends Controller
                 'message' => 'Permission deleted successfully.'
             ], 200);
         } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Failed to delete permission.'
