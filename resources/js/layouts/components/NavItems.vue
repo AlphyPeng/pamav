@@ -20,6 +20,12 @@
     icon: 'bx-user',
     to: '/account-settings',
   }" />
+  <VerticalNavLink :item="{
+    title: 'Log Viewer',
+    icon: 'bx-terminal',
+    to: { name: 'system.log-viewer' },
+    permission: 'logs.view',
+  }" />
   <!-- Apps & Pages END -->
 </template>
 

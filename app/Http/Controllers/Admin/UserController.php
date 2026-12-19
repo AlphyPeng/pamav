@@ -32,7 +32,7 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): JsonResponse
     {
         try {
-            $this->userService->createUsers($request->validated());
+            $this->userService->createUser($request->validated());
 
             return response()->json([
                 'status'  => 'success',

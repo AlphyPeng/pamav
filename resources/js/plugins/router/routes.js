@@ -149,4 +149,20 @@ export const routes = [
       },
     ],
   },
+
+  // View Log Viewer
+  {
+    path: "/system/log-viewer",
+    name: "system.log-viewer",
+    beforeEnter() {
+      const backendUrl = import.meta.env.VITE_API_BASE_URL.replace(
+        /\/api\/?$/,
+        "",
+      ).replace(/\/$/, "");
+
+      window.open(`${backendUrl}/log-viewer`, "_blank", "noopener,noreferrer");
+
+      return false;
+    },
+  },
 ];

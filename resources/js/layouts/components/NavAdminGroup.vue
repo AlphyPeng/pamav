@@ -8,12 +8,12 @@
 </template>
 
 <script setup>
-import { useAuthStore } from '@/stores/auth'
-import VerticalNavGroup from '@layouts/components/VerticalNavGroup.vue'
-import VerticalNavLink from '@layouts/components/VerticalNavLink.vue'
-import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth';
+import VerticalNavGroup from '@layouts/components/VerticalNavGroup.vue';
+import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
+import { computed } from 'vue';
 
-const auth = useAuthStore()
+const auth = useAuthStore();
 
 const adminItems = computed(() => [
     {
@@ -28,6 +28,6 @@ const adminItems = computed(() => [
             query: { tab: 'roles' }
         },
         permission: 'roles-permissions.view',
-    },
+    }
 ].filter(item => auth.can(item.permission)))
 </script>
