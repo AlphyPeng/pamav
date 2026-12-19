@@ -48,6 +48,13 @@
             mkdir -p database
             touch database/database.sqlite
 
+        - name: Prepare Laravel Environment
+          run: |
+            cp .env.example .env
+            php artisan key:generate
+        - name: Run backend tests
+          run: php artisan test
+
         # ---------- Node / frontend ----------
         - name: Setup Node
           uses: actions/setup-node@v6
