@@ -10,8 +10,9 @@ use App\Services\Admin\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
-use Exception;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -31,16 +32,18 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): JsonResponse
     {
         try {
-            $this->userService->createUser($request->validated());
+            $this->userService->createUsers($request->validated());
 
             return response()->json([
                 'status'  => 'success',
                 'message' => 'User created successfully.'
             ], 201);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to create user: ' . $e->getMessage()
+                'message' => 'Failed to create user.'
             ], 500);
         }
     }
@@ -74,16 +77,22 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
         try {
+            if ($user->id === Auth::id() && $request->filled('role_id')) {
+                return response()->json(['message' => 'You cannot change your own role.'], 403);
+            }
+
             $this->userService->updateUser($user, $request->validated());
 
             return response()->json([
                 'status'  => 'success',
                 'message' => 'User updated successfully.'
             ], 200);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to update user: ' . $e->getMessage()
+                'message' => 'Failed to update user.'
             ], 500);
         }
     }
@@ -91,16 +100,22 @@ class UserController extends Controller
     public function destroy(User $user): JsonResponse
     {
         try {
+            if ($user->id === Auth::id()) {
+                return response()->json(['message' => 'You cannot delete your own account.'], 403);
+            }
+
             $this->userService->deleteUser($user);
 
             return response()->json([
                 'status'  => 'success',
                 'message' => 'User deleted successfully.'
             ], 200);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            Log::error($e);
+
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to delete user: ' . $e->getMessage()
+                'message' => 'Failed to delete user.'
             ], 500);
         }
     }

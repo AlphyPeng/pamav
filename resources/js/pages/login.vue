@@ -114,8 +114,6 @@ const login = async () => {
       password: form.value.password,
     });
 
-    console.log(authStore.fetchUser());
-
     if (authStore && typeof authStore.fetchUser === 'function') {
       await authStore.fetchUser();
     }

@@ -30,6 +30,8 @@ class EnsureUserIsActive
                     'message' => 'Your account is not active.',
                 ], 403);
             }
+
+            return redirect('/login');
         }
 
         return $next($request);

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRoleRequest;
 use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Services\Admin\RoleService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
@@ -42,11 +41,10 @@ class RoleController extends Controller
                 'message' => 'Role created successfully.',
                 'data'    => $role,
             ], 201);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to create role.',
-                'error'   => $e->getMessage(),
+                'message' => 'Failed to create role.'
             ], 500);
         }
     }
@@ -73,7 +71,7 @@ class RoleController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to update role: ' . $e->getMessage()
+                'message' => 'Failed to update role.'
             ], 500);
         }
     }
@@ -81,6 +79,10 @@ class RoleController extends Controller
     public function destroy(Role $role)
     {
         try {
+            if ($role->name === 'admin') {
+                return response()->json(['message' => 'The admin role cannot be deleted.'], 403);
+            }
+
             $this->roleService->deleteRole($role);
 
             return response()->json([
@@ -90,7 +92,7 @@ class RoleController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to delete role: ' . $e->getMessage()
+                'message' => 'Failed to delete role.'
             ], 500);
         }
     }

@@ -35,7 +35,7 @@ class UserSeeder extends Seeder
         $commonPassword = Hash::make('password123');
 
         for ($i = 1; $i <= 25; $i++) {
-            $user = User::updateOrCreate(
+            User::updateOrCreate(
                 ['email' => "user{$i}@example.com"],
                 [
                     'employee_id' => '018' . str_pad($i, 3, '0', STR_PAD_LEFT),

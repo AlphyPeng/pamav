@@ -22,6 +22,10 @@ class ProfileController extends Controller
 
     public function changeTheme($theme)
     {
+        if (!in_array($theme, ['light', 'dark'], true)) {
+            return response()->json(['message' => 'Invalid theme.'], 422);
+        }
+
         $userId = Auth::user()->id;
 
         User::where('id', $userId)

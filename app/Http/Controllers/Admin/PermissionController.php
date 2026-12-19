@@ -34,8 +34,7 @@ class PermissionController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to create permission.',
-                'error'   => $e->getMessage(),
+                'message' => 'Failed to create permission.'
             ], 500);
         }
     }
@@ -60,7 +59,7 @@ class PermissionController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to update permission: ' . $e->getMessage()
+                'message' => 'Failed to update permission.'
             ], 500);
         }
     }
@@ -68,6 +67,21 @@ class PermissionController extends Controller
     public function destroy(Permission $permission)
     {
         try {
+            $protected = [
+                'users.view',
+                'users.create',
+                'users.update',
+                'users.delete',
+                'roles-permissions.view',
+                'roles-permissions.create',
+                'roles-permissions.update',
+                'roles-permissions.delete',
+            ];
+
+            if (in_array($permission->name, $protected, true)) {
+                return response()->json(['message' => 'Core permission cannot be deleted.'], 403);
+            }
+
             $this->permissionService->deletePermission($permission);
 
             return response()->json([
@@ -77,7 +91,7 @@ class PermissionController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Failed to delete permission: ' . $e->getMessage()
+                'message' => 'Failed to delete permission.'
             ], 500);
         }
     }
