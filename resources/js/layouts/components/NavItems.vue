@@ -20,17 +20,19 @@
     icon: 'bx-user',
     to: '/account-settings',
   }" />
-  <VerticalNavLink :item="{
+  <VerticalNavLink v-if="auth.can('logs.view')" :item="{
     title: 'Log Viewer',
     icon: 'bx-terminal',
     to: { name: 'system.log-viewer' },
-    permission: 'logs.view',
   }" />
   <!-- Apps & Pages END -->
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/auth';
 import VerticalNavGroup from '@layouts/components/VerticalNavGroup.vue';
 import VerticalNavLink from '@layouts/components/VerticalNavLink.vue';
 import NavAdminGroup from './NavAdminGroup.vue';
+
+const auth = useAuthStore();
 </script>
