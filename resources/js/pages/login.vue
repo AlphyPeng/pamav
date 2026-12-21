@@ -12,14 +12,14 @@
             <!-- eslint-disable vue/no-v-html -->
             <div class="d-flex" v-html="logo" />
             <h1 class="app-logo-title">
-              sneat
+              pamav
             </h1>
           </RouterLink>
         </VCardItem>
 
         <VCardText>
           <h4 class="text-h4 mb-1">
-            Welcome to Sneat! 👋🏻
+            Welcome to Pamav! 👋🏻
           </h4>
           <p class="mb-0">
             Please sign-in to your account and start the adventure
@@ -31,14 +31,15 @@
             <VRow>
               <!-- Employee ID -->
               <VCol cols="12">
-                <VTextField v-model="form.employeeId" autofocus label="Employee ID" type="text" />
+                <VTextField v-model="form.employeeId" :error-messages="errors.employee_id" autofocus label="Employee ID"
+                  type="text" />
               </VCol>
 
               <!-- Password -->
               <VCol cols="12">
                 <VTextField v-model="form.password" label="Password" placeholder="············"
                   :type="isPasswordVisible ? 'text' : 'password'" autocomplete="password"
-                  :append-inner-icon="isPasswordVisible ? 'bx-hide' : 'bx-show'"
+                  :append-inner-icon="isPasswordVisible ? 'bx-hide' : 'bx-show'" :error-messages="errors.password"
                   @click:append-inner="isPasswordVisible = !isPasswordVisible" />
 
                 <!-- remember me checkbox -->
@@ -57,14 +58,14 @@
               </VCol>
 
               <!-- create account -->
-              <VCol cols="12" class="text-body-1 text-center">
+              <!-- <VCol cols="12" class="text-body-1 text-center">
                 <span class="d-inline-block">
                   New on our platform?
                 </span>
                 <RouterLink class="text-primary ms-1 d-inline-block text-body-1" to="/register">
                   Create an account
                 </RouterLink>
-              </VCol>
+              </VCol> -->
 
               <VCol cols="12" class="d-flex align-center">
                 <VDivider />
@@ -86,10 +87,13 @@
 
 <script setup>
 import { useAuthStore } from '@/stores/auth';
+import { useSnackbarStore } from '@/stores/snackbar';
 import AuthProvider from '@/views/pages/authentication/AuthProvider.vue';
 import logo from '@images/logo.svg?raw';
 import { ref } from 'vue';
 import { useRouter } from "vue-router";
+
+const snackbar = useSnackbarStore();
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -99,12 +103,15 @@ const loading = ref(false);
 const form = ref({
   employeeId: '',
   password: ''
-})
+});
+
+const errors = ref({});
 
 const isPasswordVisible = ref(false)
 
 const login = async () => {
   loading.value = true;
+  errors.value = {};
 
   try {
     await axios.get('/sanctum/csrf-cookie');
@@ -121,16 +128,13 @@ const login = async () => {
     router.push("/dashboard");
 
   } catch (error) {
-    console.error("Login failed:", error);
-
     if (error.response?.status === 422) {
-      // Validation error
-      console.log(error.response.data);
-    }
+      errors.value = error.response.data.errors || {};
+    } else {
+      console.error("Login failed:", error);
 
-    if (error.response?.status === 401) {
-      // Invalid credentials
-      console.log(error.response.data.message);
+      const errorMessage = error.response?.data?.message || 'An unexpected error occurred. Please try again.';
+      snackbar.triggerSnackbar(errorMessage, 'error');
     }
 
   } finally {

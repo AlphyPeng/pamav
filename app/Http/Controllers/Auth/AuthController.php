@@ -14,7 +14,7 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $credentials = $request->validates([
             'employee_id' => 'required|string',
             'password'    => 'required'
         ]);
