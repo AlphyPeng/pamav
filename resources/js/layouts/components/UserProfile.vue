@@ -106,7 +106,7 @@ const logout = async () => {
 
     authStore.user = null;
 
-    await router.push('/login');
+    router.push('/login');
 
   } catch (error) {
     console.error("Failed to logout:", error);
