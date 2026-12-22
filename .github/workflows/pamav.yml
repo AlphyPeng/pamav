@@ -102,6 +102,8 @@ jobs:
           php artisan storage:link || true
           php artisan optimize:clear
           php artisan optimize
+          php artisan config:clear
+          php artisan config:cache
 
           if systemctl cat php8.3-fpm >/dev/null 2>&1; then
             sudo systemctl reload php8.3-fpm

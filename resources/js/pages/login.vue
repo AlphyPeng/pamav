@@ -91,11 +91,13 @@ import { useSnackbarStore } from '@/stores/snackbar';
 import AuthProvider from '@/views/pages/authentication/AuthProvider.vue';
 import logo from '@images/logo.svg?raw';
 import { ref } from 'vue';
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 const snackbar = useSnackbarStore();
 
 const router = useRouter();
+const route = useRoute();
+
 const authStore = useAuthStore();
 
 const loading = ref(false);
@@ -108,6 +110,17 @@ const form = ref({
 const errors = ref({});
 
 const isPasswordVisible = ref(false)
+
+onMounted(() => {
+  const messages = {
+    google_auth_failed: 'Google sign-in failed. Please try again.',
+    unauthorized_google_account: 'This Google account is not linked to an active employee account.',
+  }
+
+  if (messages[route.query.error]) {
+    snackbar.triggerSnackbar(messages[route.query.error], 'error')
+  }
+})
 
 const login = async () => {
   loading.value = true;
