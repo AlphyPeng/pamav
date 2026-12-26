@@ -1,234 +1,184 @@
+<template>
+  <v-card title="Account Details">
+    <v-form class="pa-4">
+      <v-row>
+        <v-col cols="12" class="d-flex">
+          <!-- IMAGE PREVIEW -->
+          <v-avatar rounded="lg" size="100" class="me-6 border-sm">
+            <v-img v-if="avatarPreview" :src="avatarPreview" cover />
+            <v-icon v-else icon="bx-user" size="80" class="text-disabled" />
+          </v-avatar>
+
+          <!-- UPLOAD PHOTO-->
+          <div class="d-flex flex-column justify-center gap-2">
+            <div class="d-flex flex-wrap gap-2">
+              <v-btn color="primary" @click="refInputEl?.click()" prepend-icon="bx-upload">
+                <v-icon icon="bx-cloud-upload" class="d-sm-none" />
+                <span class="d-none d-sm-block">Upload new photo</span>
+              </v-btn>
+
+              <input ref="refInputEl" type="file" name="file" accept=".jpeg, .png, .jpg" hidden @input="changeAvatar" />
+
+              <v-btn type="button" color="error" variant="tonal" @click="removeAvatar" :disabled="!avatarPreview">
+                <span class="d-none d-sm-block">Remove Photo</span>
+              </v-btn>
+            </div>
+            <p class="text-body-1 mb-0">
+              Allowed JPG, JPEG or PNG. Max size of 2 MB
+            </p>
+            <span v-if="errors.avatar" class="text-error text-sm">
+              {{ errors.avatar[0] }}
+            </span>
+          </div>
+        </v-col>
+      </v-row>
+
+      <v-divider class="mt-6 mb-3" />
+
+      <v-row>
+        <v-col cols="12" class="pb-0">
+          <h6 class="text-h6 font-weight-medium">Personal Information</h6>
+        </v-col>
+
+        <v-col md="4" cols="12">
+          <v-text-field v-model="form.first_name" :error-messages="errors.first_name">
+            <template #label>
+              First Name <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="Middle Name" v-model="form.middle_name" :error-messages="errors.middle_name" />
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field v-model="form.last_name" :error-messages="errors.last_name">
+            <template #label>
+              Last Name <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field v-model="form.employee_id" :error-messages="errors.employee_id">
+            <template #label>
+              Employee ID <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field :type="isPasswordVisible ? 'text' : 'password'" v-model="form.password"
+            :error-messages="errors.password" :append-inner-icon="isPasswordVisible ? 'bx-hide' : 'bx-show'"
+            @click:append-inner="isPasswordVisible = !isPasswordVisible">
+            <template #label>
+              Password <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+      </v-row>
+
+      <v-divider class="mt-6 mb-3" />
+
+      <v-row>
+        <v-col cols="12" class="pb-0">
+          <h6 class="text-h6 font-weight-medium">Contact Details</h6>
+        </v-col>
+
+        <v-col md="6" cols="12">
+          <v-text-field v-model="form.email" :error-messages="errors.email">
+            <template #label>
+              Email Address <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+        <v-col md="6" cols="12">
+          <v-text-field v-model="form.contact_number" prefix="+63" maxlength="10"
+            :error-messages="errors.contact_number">
+            <template #label>
+              Contact Number <span class="text-error">*</span>
+            </template>
+          </v-text-field>
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="Street / House No." v-model="form.street" />
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="Barangay" v-model="form.barangay" />
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="City / Municipality" v-model="form.city" />
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="Province" v-model="form.province" />
+        </v-col>
+        <v-col md="4" cols="12">
+          <v-text-field label="ZIP Code" v-model="form.zip" />
+        </v-col>
+      </v-row>
+    </v-form>
+  </v-card>
+</template>
+
 <script setup>
-import avatar1 from '@images/avatars/avatar-1.png'
+import { useAuthStore } from '@/stores/auth';
+import { useSnackbarStore } from '@/stores/snackbar';
+import { ref } from 'vue';
+import { useRouter } from "vue-router";
 
-const accountData = {
-  avatarImg: avatar1,
-  firstName: 'john',
-  lastName: 'Doe',
-  email: 'johnDoe@example.com',
-  org: 'ThemeSelection',
-  phone: '+1 (917) 543-9876',
-  address: '123 Main St, New York, NY 10001',
-  state: 'New York',
-  zip: '10001',
-  country: 'USA',
-  language: 'English',
-  timezone: '(GMT-11:00) International Date Line West',
-  currency: 'USD',
-}
+const router = useRouter();
+const authStore = useAuthStore();
 
-const refInputEl = ref()
-const accountDataLocal = ref(structuredClone(accountData))
-const isAccountDeactivated = ref(false)
+const loading = ref(false);
 
-const resetForm = () => {
-  accountDataLocal.value = structuredClone(accountData)
-}
+const snackbar = useSnackbarStore();
 
-const changeAvatar = file => {
-  const fileReader = new FileReader()
-  const { files } = file.target
+const user = authStore.user;
+const errors = ref({});
+const isPasswordVisible = ref(false);
+
+const isCreateDialogOpen = ref(false);
+const refInputEl = ref();
+const avatarPreview = ref(null);
+const avatarRemoved = ref(false);
+
+const form = ref({
+  avatar: null,
+  first_name: user.first_name,
+  middle_name: user.middle_name,
+  last_name: user.last_name,
+  employee_id: user.employee_id,
+  password: '',
+  role_id: user.role_id,
+  email: user.email,
+  contact_number: user.contact_number,
+  street: user.street,
+  barangay: user.barangay,
+  city: user.city,
+  province: user.province,
+  zip: user.zip,
+});
+
+const changeAvatar = event => {
+  const { files } = event.target
   if (files && files.length) {
+    form.value.avatar = files[0];
+    avatarRemoved.value = false;
+
+    const fileReader = new FileReader();
     fileReader.readAsDataURL(files[0])
     fileReader.onload = () => {
-      if (typeof fileReader.result === 'string')
-        accountDataLocal.value.avatarImg = fileReader.result
+      if (typeof fileReader.result === 'string') {
+        avatarPreview.value = fileReader.result
+      }
     }
   }
-}
+};
 
-// reset avatar image
-const resetAvatar = () => {
-  accountDataLocal.value.avatarImg = accountData.avatarImg
-}
+const removeAvatar = () => {
+  avatarPreview.value = null
+  avatarRemoved.value = true
 
-const timezones = [
-  '(GMT-11:00) International Date Line West',
-  '(GMT-11:00) Midway Island',
-  '(GMT-10:00) Hawaii',
-  '(GMT-09:00) Alaska',
-  '(GMT-08:00) Pacific Time (US & Canada)',
-  '(GMT-08:00) Tijuana',
-  '(GMT-07:00) Arizona',
-  '(GMT-07:00) Chihuahua',
-  '(GMT-07:00) La Paz',
-  '(GMT-07:00) Mazatlan',
-  '(GMT-07:00) Mountain Time (US & Canada)',
-  '(GMT-06:00) Central America',
-  '(GMT-06:00) Central Time (US & Canada)',
-  '(GMT-06:00) Guadalajara',
-  '(GMT-06:00) Mexico City',
-  '(GMT-06:00) Monterrey',
-  '(GMT-06:00) Saskatchewan',
-  '(GMT-05:00) Bogota',
-  '(GMT-05:00) Eastern Time (US & Canada)',
-  '(GMT-05:00) Indiana (East)',
-  '(GMT-05:00) Lima',
-  '(GMT-05:00) Quito',
-  '(GMT-04:00) Atlantic Time (Canada)',
-  '(GMT-04:00) Caracas',
-  '(GMT-04:00) La Paz',
-  '(GMT-04:00) Santiago',
-  '(GMT-03:30) Newfoundland',
-  '(GMT-03:00) Brasilia',
-  '(GMT-03:00) Buenos Aires',
-  '(GMT-03:00) Georgetown',
-  '(GMT-03:00) Greenland',
-  '(GMT-02:00) Mid-Atlantic',
-  '(GMT-01:00) Azores',
-  '(GMT-01:00) Cape Verde Is.',
-  '(GMT+00:00) Casablanca',
-  '(GMT+00:00) Dublin',
-  '(GMT+00:00) Edinburgh',
-  '(GMT+00:00) Lisbon',
-  '(GMT+00:00) London',
-]
+  if (refInputEl.value) {
+    refInputEl.value.value = ''
+  }
+};
 
-const currencies = [
-  'USD',
-  'EUR',
-  'GBP',
-  'AUD',
-  'BRL',
-  'CAD',
-  'CNY',
-  'CZK',
-  'DKK',
-  'HKD',
-  'HUF',
-  'INR',
-]
 </script>
-
-<template>
-  <VRow>
-    <VCol cols="12">
-      <VCard title="Account Details">
-        <VCardText class="d-flex">
-          <!-- 👉 Avatar -->
-          <VAvatar rounded="lg" size="100" class="me-6" :image="accountDataLocal.avatarImg" />
-
-          <!-- 👉 Upload Photo -->
-          <form class="d-flex flex-column justify-center gap-5">
-            <div class="d-flex flex-wrap gap-2">
-              <VBtn color="primary" @click="refInputEl?.click()">
-                <VIcon icon="bx-cloud-upload" class="d-sm-none" />
-                <span class="d-none d-sm-block">Upload new photo</span>
-              </VBtn>
-
-              <input ref="refInputEl" type="file" name="file" accept=".jpeg,.png,.jpg,GIF" hidden @input="changeAvatar">
-
-              <VBtn type="reset" color="error" variant="tonal" @click="resetAvatar">
-                <span class="d-none d-sm-block">Reset</span>
-                <VIcon icon="bx-refresh" class="d-sm-none" />
-              </VBtn>
-            </div>
-
-            <p class="text-body-1 mb-0">
-              Allowed JPG, GIF or PNG. Max size of 800K
-            </p>
-          </form>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardText>
-          <!-- 👉 Form -->
-          <VForm class="mt-6">
-            <VRow>
-              <!-- 👉 First Name -->
-              <VCol md="6" cols="12">
-                <VTextField v-model="accountDataLocal.firstName" placeholder="John" label="First Name" />
-              </VCol>
-
-              <!-- 👉 Last Name -->
-              <VCol md="6" cols="12">
-                <VTextField v-model="accountDataLocal.lastName" placeholder="Doe" label="Last Name" />
-              </VCol>
-
-              <!-- 👉 Email -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.email" label="E-mail" placeholder="johndoe@gmail.com"
-                  type="email" />
-              </VCol>
-
-              <!-- 👉 Organization -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.org" label="Organization" placeholder="ThemeSelection" />
-              </VCol>
-
-              <!-- 👉 Phone -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.phone" label="Phone Number" placeholder="+1 (917) 543-9876" />
-              </VCol>
-
-              <!-- 👉 Address -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.address" label="Address"
-                  placeholder="123 Main St, New York, NY 10001" />
-              </VCol>
-
-              <!-- 👉 State -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.state" label="State" placeholder="New York" />
-              </VCol>
-
-              <!-- 👉 Zip Code -->
-              <VCol cols="12" md="6">
-                <VTextField v-model="accountDataLocal.zip" label="Zip Code" placeholder="10001" />
-              </VCol>
-
-              <!-- 👉 Country -->
-              <VCol cols="12" md="6">
-                <VSelect v-model="accountDataLocal.country" label="Country"
-                  :items="['USA', 'Canada', 'UK', 'India', 'Australia']" placeholder="Select Country" />
-              </VCol>
-
-              <!-- 👉 Language -->
-              <VCol cols="12" md="6">
-                <VSelect v-model="accountDataLocal.language" label="Language" placeholder="Select Language"
-                  :items="['English', 'Spanish', 'Arabic', 'Hindi', 'Urdu']" />
-              </VCol>
-
-              <!-- 👉 Timezone -->
-              <VCol cols="12" md="6">
-                <VSelect v-model="accountDataLocal.timezone" label="Timezone" placeholder="Select Timezone"
-                  :items="timezones" :menu-props="{ maxHeight: 200 }" />
-              </VCol>
-
-              <!-- 👉 Currency -->
-              <VCol cols="12" md="6">
-                <VSelect v-model="accountDataLocal.currency" label="Currency" placeholder="Select Currency"
-                  :items="currencies" :menu-props="{ maxHeight: 200 }" />
-              </VCol>
-
-              <!-- 👉 Form Actions -->
-              <VCol cols="12" class="d-flex flex-wrap gap-4">
-                <VBtn>Save changes</VBtn>
-
-                <VBtn color="secondary" variant="tonal" type="reset" @click.prevent="resetForm">
-                  Reset
-                </VBtn>
-              </VCol>
-            </VRow>
-          </VForm>
-        </VCardText>
-      </VCard>
-    </VCol>
-
-    <VCol cols="12">
-      <!-- 👉 Deactivate Account -->
-      <VCard title="Deactivate Account">
-        <VCardText>
-          <div>
-            <VCheckbox v-model="isAccountDeactivated" label="I confirm my account deactivation" />
-          </div>
-
-          <VBtn :disabled="!isAccountDeactivated" color="error" class="mt-3">
-            Deactivate Account
-          </VBtn>
-        </VCardText>
-      </VCard>
-    </VCol>
-  </VRow>
-</template>

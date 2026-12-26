@@ -105,6 +105,7 @@ export const routes = [
       {
         path: "account-settings",
         component: () => import("@/pages/account-settings.vue"),
+        meta: { requiresAuth: true },
       },
       {
         path: "typography",

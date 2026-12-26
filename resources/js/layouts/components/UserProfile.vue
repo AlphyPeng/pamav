@@ -35,7 +35,7 @@
               <v-icon class="me-2" icon="bx-user" size="22" />
             </template>
 
-            <v-list-item-title>Profile</v-list-item-title>
+            <v-list-item-title @click="accountSetting">Profile</v-list-item-title>
           </v-list-item>
 
           <!-- 👉 Settings -->
@@ -97,6 +97,10 @@ const loading = ref(false);
 const snackbar = useSnackbarStore();
 
 const user = authStore.user;
+
+const accountSetting = () => {
+  router.push('/account-settings');
+};
 
 const logout = async () => {
   loading.value = true;
